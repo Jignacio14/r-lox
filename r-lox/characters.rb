@@ -16,6 +16,8 @@ module Characters
   PERCENT = "%"
   STAR = "*"
 
+  NUMBER = /[0-9]/
+
   PLUS = "+"
   PLUS_PLUS = "++"
   EQUAL = "="

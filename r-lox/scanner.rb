@@ -30,6 +30,26 @@ def match(expected)
     true
 end
 
+def number
+    scanned_dots = 0
+
+    while peek.match?(Characters::NUMBER) || peek == "."
+      scanned_dots += 1 if peek == "."
+      advance
+    end
+
+    if scanned_dots > 1
+      raise "Invalid number at line #{@line}"
+    end
+
+    if @source[@current - 1] == "."
+    raise "Number terminated with dot at line #{@line}"
+end
+
+  value = @source[@start...@current].to_f
+
+  Token.new(TokenType::NUMBER)
+end
 
   def scan_token
     char = advance
@@ -61,6 +81,8 @@ end
       Token.new(TokenType::PERCENT)
     when Characters::STAR
       Token.new(TokenType::STAR)
+    when Characters::NUMBER
+      number
 
     when Characters::PLUS
       if match(Characters::PLUS)
