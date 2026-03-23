@@ -173,3 +173,4 @@ class ScannerTest < Minitest::Test
   def test_unexpected_character_raises
     assert_raises(RuntimeError) { types("@") }
   end
+end
