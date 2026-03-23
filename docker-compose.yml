@@ -1,0 +1,5 @@
+services:
+  r-lox:
+    build: .
+    stdin_open: true
+    tty: true
