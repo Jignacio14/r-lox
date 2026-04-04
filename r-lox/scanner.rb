@@ -1,7 +1,10 @@
+# frozen_string_literal: true
+
 require_relative 'token'
-require_relative 'tokenType'
+require_relative 'token_type'
 require_relative 'characters'
 
+# Lexical scanner for the Lox language. Converts source text into a flat list of tokens.
 class Scanner
   def initialize(source)
     @start = 0
@@ -12,7 +15,7 @@ class Scanner
 
   def scan
     tokens = []
-    while !is_at_end?
+    until at_end?
       @start = @current
       token = scan_token
       tokens << token unless token.nil?
@@ -21,35 +24,30 @@ class Scanner
     tokens << Token.new(TokenType::EOF)
   end
 
-
-def match(expected)
-    return false if is_at_end?
+  def match?(expected)
+    return false if at_end?
     return false if @source[@current] != expected
 
     @current += 1
     true
-end
+  end
 
-def number
+  def number
     scanned_dots = 0
 
-    while peek.match?(Characters::NUMBER) || peek == "."
-      scanned_dots += 1 if peek == "."
+    while peek.match?(Characters::NUMBER) || peek == '.'
+      scanned_dots += 1 if peek == '.'
       advance
     end
 
-    if scanned_dots > 1
-      raise "Invalid number at line #{@line}"
-    end
+    raise "Invalid number at line #{@line}" if scanned_dots > 1
 
-    if @source[@current - 1] == "."
-    raise "Number terminated with dot at line #{@line}"
-end
+    raise "Number terminated with dot at line #{@line}" if @source[@current - 1] == '.'
 
-  value = @source[@start...@current].to_f
+    @source[@start...@current].to_f
 
-  Token.new(TokenType::NUMBER)
-end
+    Token.new(TokenType::NUMBER)
+  end
 
   def scan_token
     char = advance
@@ -85,31 +83,31 @@ end
       number
 
     when Characters::PLUS
-      if match(Characters::PLUS)
+      if match?(Characters::PLUS)
         Token.new(TokenType::PLUS_PLUS)
       else
         Token.new(TokenType::PLUS)
       end
     when Characters::EQUAL
-      if match(Characters::EQUAL)
+      if match?(Characters::EQUAL)
         Token.new(TokenType::EQUAL_EQUAL)
       else
         Token.new(TokenType::EQUAL)
       end
     when Characters::BANG
-      if match(Characters::EQUAL)
+      if match?(Characters::EQUAL)
         Token.new(TokenType::BANG_EQUAL)
       else
         Token.new(TokenType::BANG)
       end
     when Characters::GREATER
-      if match(Characters::EQUAL)
+      if match?(Characters::EQUAL)
         Token.new(TokenType::GREATER_EQUAL)
       else
         Token.new(TokenType::GREATER)
       end
     when Characters::LESS
-      if match(Characters::EQUAL)
+      if match?(Characters::EQUAL)
         Token.new(TokenType::LESS_EQUAL)
       else
         Token.new(TokenType::LESS)
@@ -126,11 +124,12 @@ end
   end
 
   def peek
-    return "\0" if is_at_end?
+    return "\0" if at_end?
+
     @source[@current]
   end
 
-  def is_at_end?
-    @current >= @source.length  
+  def at_end?
+    @current >= @source.length
   end
 end

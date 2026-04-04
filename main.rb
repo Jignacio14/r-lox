@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require_relative 'r-lox/scanner'
 
 def print_tokens(source)
@@ -9,12 +11,12 @@ def print_tokens(source)
 end
 
 def main
-  if STDIN.tty?
-    while (line = STDIN.gets)
+  if $stdin.tty?
+    while (line = $stdin.gets)
       print_tokens(line)
     end
   else
-    print_tokens(STDIN.read)
+    print_tokens($stdin.read)
   end
 end
 
