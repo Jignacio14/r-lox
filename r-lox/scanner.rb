@@ -75,7 +75,6 @@ class Scanner
       handle_slash
     when Characters::NUMBER
       number
-
     when Characters::PLUS
       one_or_two_char_token(Characters::PLUS, TokenType::PLUS, TokenType::PLUS_PLUS)
     when Characters::EQUAL
@@ -86,6 +85,12 @@ class Scanner
       one_or_two_char_token(Characters::EQUAL, TokenType::GREATER, TokenType::GREATER_EQUAL)
     when Characters::LESS
       one_or_two_char_token(Characters::EQUAL, TokenType::LESS, TokenType::LESS_EQUAL)
+    when Characters::SINGLE_QUOTE
+      handle_string(Characters::SINGLE_QUOTE)
+    when Characters::DOUBLE_QUOTE
+      handle_string(Characters::DOUBLE_QUOTE)
+    when alpha?(char)
+      handle_identifier
     else
       raise "Unexpected character: #{char} at line #{@line}"
     end
@@ -93,9 +98,7 @@ class Scanner
 
   def handle_slash
     if match?(Characters::SLASH)
-      while peek != Characters::NEWLINE && !at_end?
-        advance
-      end
+      advance while peek != Characters::NEWLINE && !at_end?
       nil
     elsif match?(Characters::STAR)
       level = 1
@@ -117,9 +120,7 @@ class Scanner
         end
         advance
       end
-      if level.positive?
-        raise "Unterminated block comment at line #{@line}"
-      end
+      raise "Unterminated block comment at line #{@line}" if level.positive?
       nil
     else
       Token.new(TokenType::SLASH)
@@ -141,6 +142,34 @@ class Scanner
 
     @current += 1
     true
+  end
+
+  def handle_string(character)
+    advance while peek != character && !at_end? && peek != Characters::NEWLINE
+
+    raise "Unterminated string at line #{@line}" if at_end? || peek == Characters::NEWLINE
+
+    advance
+
+    new_string = @source[(@start + 1)...(@current - 1)]
+    Token.new(TokenType::STRING, new_string)
+
+  end
+
+  def lexeme
+    @source[@start...@current]
+  end
+
+  def handle_identifier
+    advance while !at_end? && alpha?(peek)
+    cur_lexeme = lexeme
+    return Token.new(TokenType::TOKEN_KEYWORDS[cur_lexeme]) if TokenType::TOKEN_KEYWORDS.key?(cur_lexeme)
+
+    Token.new(TokenType::IDENTIFIER)
+  end
+
+  def alpha?(char)
+    char.match?(/[a-zA-Z_]/)
   end
 
   def advance

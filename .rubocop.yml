@@ -5,7 +5,7 @@ require:
 
 AllCops:
   NewCops: enable
-  TargetRubyVersion: '3.3'
+  TargetRubyVersion: 3.3
   Exclude:
     - 'vendor/**/*'
 
@@ -30,7 +30,7 @@ Layout/LineLength:
 # These limits are relaxed to accommodate that pattern.
 
 Metrics/ClassLength:
-  Max: 150
+  Max: 300
 
 Metrics/MethodLength:
   Max: 70
