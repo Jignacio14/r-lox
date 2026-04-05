@@ -77,11 +77,7 @@ class Scanner
       number
 
     when Characters::PLUS
-      if match?(Characters::PLUS)
-        Token.new(TokenType::PLUS_PLUS)
-      else
-        Token.new(TokenType::PLUS)
-      end
+      double_tokens(Characters::PLUS, TokenType::PLUS, TokenType::PLUS_PLUS)
     when Characters::EQUAL
       if match?(Characters::EQUAL)
         Token.new(TokenType::EQUAL_EQUAL)
@@ -89,23 +85,11 @@ class Scanner
         Token.new(TokenType::EQUAL)
       end
     when Characters::BANG
-      if match?(Characters::EQUAL)
-        Token.new(TokenType::BANG_EQUAL)
-      else
-        Token.new(TokenType::BANG)
-      end
+      handle_concat_tokens(Characters::EQUAL, TokenType::BANG, TokenType::BANG_EQUAL)
     when Characters::GREATER
-      if match?(Characters::EQUAL)
-        Token.new(TokenType::GREATER_EQUAL)
-      else
-        Token.new(TokenType::GREATER)
-      end
+      handle_concat_tokens(Characters::EQUAL, TokenType::GREATER, TokenType::GREATER_EQUAL)
     when Characters::LESS
-      if match?(Characters::EQUAL)
-        Token.new(TokenType::LESS_EQUAL)
-      else
-        Token.new(TokenType::LESS)
-      end
+      handle_concat_tokens(Characters::EQUAL, TokenType::LESS, TokenType::LESS_EQUAL)
     else
       raise "Unexpected character: #{char} at line #{@line}"
     end
@@ -143,6 +127,23 @@ class Scanner
       nil
     else
       Token.new(TokenType::SLASH)
+    end
+  end
+
+
+  def double_tokens(char, single_type, double_type)
+    if match?(char)
+      Token.new(double_type)
+    else
+      Token.new(single_type)
+    end
+  end
+
+  def handle_concat_tokens(char, single_type, double_type)
+    if match?(char)
+      Token.new(double_type)
+    else
+      Token.new(single_type)
     end
   end
 
