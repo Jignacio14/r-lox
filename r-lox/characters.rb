@@ -17,6 +17,10 @@ module Characters
   COLON = ':'
   PERCENT = '%'
   STAR = '*'
+  SLASH = '/'
+  DOT = '.'
+  SINGLE_QUOTE = "'"
+  DOUBLE_QUOTE = '"'
 
   NUMBER = /[0-9]/
 
