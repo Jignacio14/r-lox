@@ -24,14 +24,6 @@ class Scanner
     tokens << Token.new(TokenType::EOF)
   end
 
-  def match?(expected)
-    return false if at_end?
-    return false if @source[@current] != expected
-
-    @current += 1
-    true
-  end
-
   def number
     scanned_dots = 0
 
@@ -79,6 +71,8 @@ class Scanner
       Token.new(TokenType::PERCENT)
     when Characters::STAR
       Token.new(TokenType::STAR)
+    when Characters::SLASH
+      handle_slash
     when Characters::NUMBER
       number
 
@@ -117,6 +111,49 @@ class Scanner
     end
   end
 
+  def handle_slash
+    if match?(Characters::SLASH)
+      while peek != Characters::NEWLINE && !at_end?
+        advance
+      end
+      nil
+    elsif match?(Characters::STAR)
+      level = 1
+      until level.zero? || at_end?
+        if peek == Characters::NEWLINE
+          @line += 1
+          advance
+          next
+        elsif peek == Characters::STAR && peek_next == Characters::SLASH
+          advance
+          advance
+          level -= 1
+          next
+        elsif peek == Characters::SLASH && peek_next == Characters::STAR
+          advance
+          advance
+          level += 1
+          next
+        end
+        advance
+      end
+      if level.positive?
+        raise "Unterminated block comment at line #{@line}"
+      end
+      nil
+    else
+      Token.new(TokenType::SLASH)
+    end
+  end
+
+  def match?(expected)
+    return false if at_end?
+    return false if @source[@current] != expected
+
+    @current += 1
+    true
+  end
+
   def advance
     char = @source[@current]
     @current += 1
@@ -127,6 +164,12 @@ class Scanner
     return "\0" if at_end?
 
     @source[@current]
+  end
+
+  def peek_next
+    return "\0" if @current + 1 >= @source.length
+
+    @source[@current + 1]
   end
 
   def at_end?

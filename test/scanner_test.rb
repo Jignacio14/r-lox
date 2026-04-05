@@ -54,6 +54,10 @@ class ScannerTest < Minitest::Test
     assert_equal [:STAR], types('*')
   end
 
+  def test_slash
+    assert_equal [:SLASH], types('/')
+  end
+
   # ── Two-character tokens ───────────────────────────────────────────────────
 
   def test_plus
@@ -142,6 +146,28 @@ class ScannerTest < Minitest::Test
 
   def test_newline_is_ignored
     assert_equal [], types("\n")
+  end
+
+  # ── Comments ───────────────────────────────────────────────────────────────
+
+  def test_line_comment_is_ignored
+    assert_equal [], types('// this is a comment')
+  end
+
+  def test_line_comment_followed_by_code
+    assert_equal [:NUMBER], types("// comment\n1")
+  end
+
+  def test_block_comment_is_ignored
+    assert_equal %i[NUMBER NUMBER], types('1/* comment */2')
+  end
+
+  def test_nested_block_comments_are_ignored
+    assert_equal [:NUMBER], types('/* outer /* inner */ outer */1')
+  end
+
+  def test_unterminated_block_comment_raises
+    assert_raises(RuntimeError) { types('/* never closes') }
   end
 
   # ── EOF ───────────────────────────────────────────────────────────────────

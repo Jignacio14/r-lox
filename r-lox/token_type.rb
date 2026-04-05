@@ -12,6 +12,7 @@ module TokenType
   COLON = :COLON
   PERCENT = :PERCENT
   STAR = :STAR
+  SLASH = :SLASH
 
   NUMBER = :NUMBER
 
