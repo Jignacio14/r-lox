@@ -121,12 +121,12 @@ class Scanner
         advance
       end
       raise "Unterminated block comment at line #{@line}" if level.positive?
+
       nil
     else
       Token.new(TokenType::SLASH)
     end
   end
-
 
   def one_or_two_char_token(expected_second_char, single_type, double_type)
     if match?(expected_second_char)
@@ -153,7 +153,6 @@ class Scanner
 
     new_string = @source[(@start + 1)...(@current - 1)]
     Token.new(TokenType::STRING, new_string)
-
   end
 
   def lexeme
