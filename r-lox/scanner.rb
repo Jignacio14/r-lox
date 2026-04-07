@@ -89,7 +89,7 @@ class Scanner
       handle_string(Characters::SINGLE_QUOTE)
     when Characters::DOUBLE_QUOTE
       handle_string(Characters::DOUBLE_QUOTE)
-    when alpha?(char)
+    when /[a-zA-Z_]/
       handle_identifier
     else
       raise "Unexpected character: #{char} at line #{@line}"
@@ -151,8 +151,8 @@ class Scanner
 
     advance
 
-    # new_string = @source[(@start + 1)...(@current - 1)]
-    Token.new(TokenType::STRING)
+    new_string = @source[(@start + 1)...(@current - 1)]
+    Token.new(TokenType::STRING, lexeme, new_string, @line)
   end
 
   def lexeme
@@ -162,9 +162,11 @@ class Scanner
   def handle_identifier
     advance while !at_end? && alpha?(peek)
     cur_lexeme = lexeme
-    return Token.new(TokenType::TOKEN_KEYWORDS[cur_lexeme]) if TokenType::TOKEN_KEYWORDS.key?(cur_lexeme)
+    if TokenType::TOKEN_KEYWORDS.key?(cur_lexeme)
+      return Token.new(TokenType::TOKEN_KEYWORDS[cur_lexeme], cur_lexeme, nil, @line)
+    end
 
-    Token.new(TokenType::IDENTIFIER)
+    Token.new(TokenType::IDENTIFIER, cur_lexeme, nil, @line)
   end
 
   def alpha?(char)

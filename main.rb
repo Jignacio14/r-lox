@@ -6,7 +6,7 @@ def print_tokens(source)
   scanner = Scanner.new(source)
   tokens = scanner.scan
   tokens.each do |token|
-    puts token.type
+    puts token
   end
 end
 

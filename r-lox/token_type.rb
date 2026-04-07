@@ -30,6 +30,7 @@ module TokenType
   LESS_EQUAL = :LESS_EQUAL
 
   STRING = :STRING
+  IDENTIFIER = :IDENTIFIER
 
   AND = :AND
   ELSE = :ELSE
