@@ -151,8 +151,8 @@ class Scanner
 
     advance
 
-    new_string = @source[(@start + 1)...(@current - 1)]
-    Token.new(TokenType::STRING, new_string)
+    # new_string = @source[(@start + 1)...(@current - 1)]
+    Token.new(TokenType::STRING)
   end
 
   def lexeme
