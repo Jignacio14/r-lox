@@ -10,7 +10,8 @@ class Parser
 
   def parse
     statements = []
-    until at_end? statements.append(statement)
+    until at_end?
+      statements.append(statement)
     end
     statements
   end
@@ -44,7 +45,7 @@ class Parser
     name = consume(TokenType::IDENTIFIER, "Expected variable name.")
     initializer = match?([TokenType::EQUAL]) ? expression() : nil
     consume(TokenType::SEMICOLON, "Expected ';' after variable declaration.")
-    VariableDeclaration.new(name, initializer)
+    VariableDeclarationStatement.new(name, initializer)
   end
 
     def block_statement

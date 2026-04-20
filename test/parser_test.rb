@@ -12,6 +12,16 @@ class ParserTest < Minitest::Test
         parser.expression
     end
 
+    def parse_statement(source)
+
+        scanner = Scanner.new(source)
+        tokens = scanner.scan
+        parser = Parser.new(tokens)
+        parser.parse
+    end
+
+    # ----- EXPRESSIONS  ----------------------------------------------------------------
+
     def test_number_literal
 
         expression = parse_expression('42')
@@ -111,5 +121,68 @@ class ParserTest < Minitest::Test
         expression = parse_expression('true ? 1 : 0')
 
         assert_instance_of TernaryExpression, expression
+    end
+
+    # ----- STATEMENTS  ----------------------------------------------------------------
+
+    def test_print_statement
+
+        statements = parse_statement('print "Hello world!";')
+        assert_equal 1, statements.length
+        assert_instance_of PrintStatement, statements.first
+    end
+
+    def test_var_declaration
+
+        statements = parse_statement("var x = 5;")
+        assert_instance_of VariableDeclarationStatement, statements.first
+    end
+
+    def test_var_declaration_without_initializer
+
+        statements = parse_statement("var y;")
+        assert_instance_of VariableDeclarationStatement, statements.first
+    end
+
+    def test_if_statement
+
+        statements = parse_statement("if (x > 0) { print x; }")
+        assert_instance_of IfStatement, statements.first
+    end
+
+    def test_if_else_statement
+
+        statements = parse_statement("if (x > 0) { print x; } else { print -x; }")
+        assert_instance_of IfStatement, statements.first
+    end
+
+    def test_while_statement
+
+        statements = parse_statement("while (x > 0) { print x; x = x - 1; }")
+        assert_instance_of WhileStatement, statements.first
+    end
+
+    def test_block_statement
+
+        statements = parse_statement("{ print 1; print 2; }")
+        assert_instance_of BlockStatement, statements.first
+        assert_equal 2, statements.first.statements.length
+    end
+
+    # ----- ERRORS  ----------------------------------------------------------------
+
+    def test_missing_semicolon_raises
+
+        assert_raises(SyntaxError) { parse_statement("print 1") }
+    end
+
+    def test_unclosed_parenthesis_raises
+
+        assert_raises(SyntaxError) { parse_statement("if (x > 0 { print x; }") }
+    end
+
+    def test_invalid_assignment_raises
+
+        assert_raises(SyntaxError) { parse_statement("1 = 2;") }
     end
 end
