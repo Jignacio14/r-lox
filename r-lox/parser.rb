@@ -91,16 +91,159 @@ class Parser
                   else
                     expression_statement
                   end
+    
     condition = peek.type != TokenType::SEMICOLON ? expression() : nil
     consume(TokenType::SEMICOLON, "Expected ';' after for condition.")
+
     increment = peek.type != TokenType::RIGHT_PAREN ? expression() : nil
     consume(TokenType::RIGHT_PAREN, "Expected ')' after for clauses.")
+
     body = statement
     body = BlockStmt.new([body, ExpressionStmt.new(increment)]) if increment
     condition ||= LiteralExpr.new(true)
     body = WhileStatement.new(condition, body)
     body = BlockStatement.new([initializer, body]) if initializer
     body
+  end
+
+  def expression
+
+    assignment
+  end
+
+  def assignment
+
+    expression = conditional
+
+    if match?([TokenType::EQUAL])
+
+      raise SyntaxError, "Invalid assignment target." unless expression.is_a?(VariableExpression)
+      return AssignmentExpression.new(expression.name, assignment)
+    end
+
+    expression
+  end
+
+  def conditional
+
+    expression = logical_or
+
+    if match?([TokenType::QUESTION])
+      then_branch = expression()
+      consume(TokenType::COLON, "Expected ':' after then branch of conditional expression.")
+      else_branch = conditional
+      return TernaryExpression.new(expression, then_branch, else_branch)
+    end
+
+  def logical_or
+
+    expression = logical_and
+
+    while match?([TokenType::OR])
+      operator = @tokens[@current - 1]
+      right = logical_and
+      expression = LogicalExpression.new(expression, operator, right)
+    end
+
+    expression
+  end
+
+  def logical_and
+
+    expression = equality
+
+    while match?([TokenType::AND])
+      operator = @tokens[@current - 1]
+      right = equality
+      expression = LogicalExpression.new(expression, operator, right)
+    end
+
+    expression
+  end
+
+  def equality
+
+    expression = comparison
+
+    while match?([TokenType::BANG_EQUAL, TokenType::EQUAL_EQUAL])
+      operator = @tokens[@current - 1]
+      right = comparison
+      expression = BinaryExpression.new(expression, operator, right)
+    end
+
+    expression
+  end
+
+  def comparison
+
+    expression = term
+    while match?([TokenType::GREATER, TokenType::GREATER_EQUAL, TokenType::LESS, TokenType::LESS_EQUAL])
+      operator = @tokens[@current - 1]
+      right = term
+      expression = BinaryExpression.new(expression, operator, right)
+    end
+
+    expression
+  end
+
+  def term
+
+    expression = factor
+    while match?([TokenType::MINUS, TokenType::PLUS])
+      operator = @tokens[@current - 1]
+      right = factor
+      expression = BinaryExpression.new(expression, operator, right)
+    end
+
+    expression
+  end
+
+  def factor
+
+    expression = unary
+    while match?([TokenType::SLASH, TokenType::STAR, TokenType::PERCENT])
+      operator = @tokens[@current - 1]
+      right = unary
+      expression = BinaryExpression.new(expression, operator, right)
+    end
+
+    expression
+  end
+
+  def unary
+
+    if match?([TokenType::BANG, TokenType::MINUS])
+      operator = @tokens[@current - 1]
+      right = unary
+      return UnaryExpression.new(operator, right)
+    end
+
+    primary
+  end
+
+  def primary
+
+    if match?([TokenType::FALSE])
+      return LiteralExpression.new(false)
+    elsif match?([TokenType::TRUE])
+      return LiteralExpression.new(true)
+    elsif match?([TokenType::NIL])
+      return LiteralExpression.new(nil)
+
+    elsif match?([TokenType::NUMBER, TokenType::STRING])
+      return LiteralExpression.new(@tokens[@current - 1].literal)
+    end
+
+    return VariableExpression.new(@tokens[@current - 1]) if match?(TokenType::IDENTIFIER)
+
+    if match?([TokenType::LEFT_PAREN])
+
+      expression = self.expression
+      consume(TokenType::RIGHT_PAREN, "Expected ')' after expression.")
+      return GroupingExpression.new(expression)
+    end
+
+    raise SyntaxError, "Expected expression."
   end
 
   def at_end?
