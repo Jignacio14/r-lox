@@ -62,6 +62,16 @@ class Parser
     statements
   end
 
+    def if_statement
+
+    consume(TokenType::LEFT_PAREN, "Expected '(' after 'if'.")
+    condition = expression()
+    consume(TokenType::RIGHT_PAREN, "Expected ')' after if condition.")
+    then_branch = statement
+    else_branch = match?([TokenType::ELSE]) ? statement : nil
+    IfStatement.new(condition, then_branch, else_branch)
+  end
+
   def at_end?
     peek == TokenType::EOF
   end
