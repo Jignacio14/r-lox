@@ -11,7 +11,7 @@ class Interpreter
     def interpret(statements)
 
         last_value = nil
-        statements.each do { |statement| last_value = execute(statement) }
+        statements.each { |statement| last_value = execute(statement) }
         last_value
     end
 
@@ -35,3 +35,4 @@ class Interpreter
         puts value
         nil
     end
+end

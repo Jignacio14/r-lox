@@ -1,6 +1,6 @@
 class Environment
 
-    def initialize(enclosing = nil)
+    def initialize(enclosing: nil)
 
         @values = {}
         @enclosing = enclosing
@@ -35,3 +35,4 @@ class Environment
 
         raise "Undefined variable '#{name}'."
     end
+end
