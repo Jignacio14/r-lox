@@ -4,8 +4,11 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-echo "Running tests..."
+echo "Running scanner tests..."
 ruby test/scanner_test.rb
+
+echo "Running parser tests..."
+ruby test/parser_test.rb
 
 echo "Running RuboCop (layout)..."
 bundle exec rubocop --only Layout
