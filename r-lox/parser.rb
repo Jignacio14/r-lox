@@ -17,11 +17,11 @@ class Parser
 
   def statement
     return variable_declaration if match?([TokenType::VAR])
-    return if_statement if match?([TokenType::IF])
-    return while_statement if match?([TokenType::WHILE])
-    return for_statement if match?([TokenType::FOR])
-    return block_statement if match?([TokenType::LEFT_BRACE])
-    return print_statement if match?([TokenType::PRINT])
+    return if_statement         if match?([TokenType::IF])
+    return while_statement      if match?([TokenType::WHILE])
+    return for_statement        if match?([TokenType::FOR])
+    return block_statement      if match?([TokenType::LEFT_BRACE])
+    return print_statement      if match?([TokenType::PRINT])
     expression_statement
   end
 
@@ -99,7 +99,7 @@ class Parser
     consume(TokenType::RIGHT_PAREN, "Expected ')' after for clauses.")
 
     body = statement
-    body = BlockStmt.new([body, ExpressionStmt.new(increment)]) if increment
+    body = BlockStatement.new([body, ExpressionStatement.new(increment)]) if increment
     condition ||= LiteralExpr.new(true)
     body = WhileStatement.new(condition, body)
     body = BlockStatement.new([initializer, body]) if initializer
@@ -134,6 +134,7 @@ class Parser
       else_branch = conditional
       return TernaryExpression.new(expression, then_branch, else_branch)
     end
+  end
 
   def logical_or
 
@@ -234,7 +235,7 @@ class Parser
       return LiteralExpression.new(@tokens[@current - 1].literal)
     end
 
-    return VariableExpression.new(@tokens[@current - 1]) if match?(TokenType::IDENTIFIER)
+    return VariableExpression.new(@tokens[@current - 1]) if match?([TokenType::IDENTIFIER])
 
     if match?([TokenType::LEFT_PAREN])
 
@@ -247,7 +248,7 @@ class Parser
   end
 
   def at_end?
-    peek == TokenType::EOF
+    peek.type == TokenType::EOF
   end
 
   def match?(token_types)
@@ -268,5 +269,11 @@ class Parser
 
   def peek
     @tokens[@current]
+  end
+
+  def consume(token_type, message)
+
+    return advance if peek.type == token_type
+    raise SyntaxError, "#{message} Got '#{peek}' instead."
   end
 end
