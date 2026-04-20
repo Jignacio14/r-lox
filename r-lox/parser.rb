@@ -47,6 +47,21 @@ class Parser
     VariableDeclaration.new(name, initializer)
   end
 
+    def block_statement
+
+    BlockStatement.new(block)
+  end
+
+  def block
+  
+    statements = []
+    until peek.type == TokenType::RIGHT_BRACE || at_end?
+      statements.append(statement)
+    end
+    consume(TokenType::RIGHT_BRACE, "Expected '}' after block.")
+    statements
+  end
+
   def at_end?
     peek == TokenType::EOF
   end
