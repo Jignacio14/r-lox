@@ -18,12 +18,12 @@ class Parser
   end
 
   def at_end?
-    peak == TokenType::EOF
+    peek == TokenType::EOF
   end
 
   def match?(token_types)
     token_types.each do |token_type|
-      if peek.token_type == token_type
+      if peek.type == token_type
         advance
         return true
       end
@@ -32,12 +32,12 @@ class Parser
   end
 
   def advance
-    token = peak
+    token = peek
     @current += 1 unless at_end?
     token
   end
 
-  def peak
+  def peek
     @tokens[@current]
   end
 end
