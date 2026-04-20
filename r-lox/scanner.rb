@@ -33,12 +33,11 @@ class Scanner
     end
 
     raise "Invalid number at line #{@line}" if scanned_dots > 1
-
     raise "Number terminated with dot at line #{@line}" if @source[@current - 1] == '.'
 
-    @source[@start...@current].to_f
+    value = @source[@start...@current].to_f
 
-    Token.new(TokenType::NUMBER)
+    Token.new(TokenType::NUMBER, lexeme, value, @line)
   end
 
   def scan_token

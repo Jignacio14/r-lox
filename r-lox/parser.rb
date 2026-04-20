@@ -134,6 +134,8 @@ class Parser
       else_branch = conditional
       return TernaryExpression.new(expression, then_branch, else_branch)
     end
+
+    expression
   end
 
   def logical_or
