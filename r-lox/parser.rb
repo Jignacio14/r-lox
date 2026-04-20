@@ -32,6 +32,14 @@ class Parser
     ExpressionStatement.new(expression)
   end
 
+  
+  def print_statement
+
+    value = expression()
+    consume(TokenType::SEMICOLON, "Expected ';' after value.")
+    PrintStatement.new(value)
+  end
+
   def at_end?
     peek == TokenType::EOF
   end
