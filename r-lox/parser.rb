@@ -32,12 +32,19 @@ class Parser
     ExpressionStatement.new(expression)
   end
 
-  
   def print_statement
 
     value = expression()
     consume(TokenType::SEMICOLON, "Expected ';' after value.")
     PrintStatement.new(value)
+  end
+
+  def variable_declaration
+
+    name = consume(TokenType::IDENTIFIER, "Expected variable name.")
+    initializer = match?([TokenType::EQUAL]) ? expression() : nil
+    consume(TokenType::SEMICOLON, "Expected ';' after variable declaration.")
+    VariableDeclaration.new(name, initializer)
   end
 
   def at_end?
