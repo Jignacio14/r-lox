@@ -1,4 +1,6 @@
 require_relative 'token_type'
+require_relative 'expression'
+require_relative 'statement'
 
 class Parser
   def initialize(tokens)
@@ -14,7 +16,20 @@ class Parser
   end
 
   def statement
-    nil
+    return variable_declaration if match?([TokenType::VAR])
+    return if_statement if match?([TokenType::IF])
+    return while_statement if match?([TokenType::WHILE])
+    return for_statement if match?([TokenType::FOR])
+    return block_statement if match?([TokenType::LEFT_BRACE])
+    return print_statement if match?([TokenType::PRINT])
+    expression_statement
+  end
+
+  def expression_statement
+
+    expression = expression()
+    consume(TokenType::SEMICOLON, "Expected ';' after expression.")
+    ExpressionStatement.new(expression)
   end
 
   def at_end?
