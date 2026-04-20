@@ -62,7 +62,7 @@ class Parser
     statements
   end
 
-    def if_statement
+  def if_statement
 
     consume(TokenType::LEFT_PAREN, "Expected '(' after 'if'.")
     condition = expression()
@@ -70,6 +70,15 @@ class Parser
     then_branch = statement
     else_branch = match?([TokenType::ELSE]) ? statement : nil
     IfStatement.new(condition, then_branch, else_branch)
+  end
+
+  def while_statement
+
+    consume(TokenType::LEFT_PAREN, "Expected '(' after 'while'.")
+    condition = expression()
+    consume(TokenType::RIGHT_PAREN, "Expected ')' after condition.")
+    body = statement
+    WhileStatement.new(condition, body)
   end
 
   def at_end?
