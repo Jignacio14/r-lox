@@ -65,12 +65,52 @@ class ParserTest < Minitest::Test
         assert_equal TokenType::PLUS, expression.operator.type
     end
 
+    def test_subtraction
+
+        expression = parse_expression('5 - 3')
+
+        assert_instance_of BinaryExpression, expression
+        assert_equal TokenType::MINUS, expression.operator.type
+    end
+
     def test_multiplication
 
         expression = parse_expression('3 * 4')
 
         assert_instance_of BinaryExpression, expression
         assert_equal TokenType::STAR, expression.operator.type
+    end
+
+    def test_division
+
+        expression = parse_expression('10 / 2')
+
+        assert_instance_of BinaryExpression, expression
+        assert_equal TokenType::SLASH, expression.operator.type
+    end
+
+    def test_modulo
+
+        expression = parse_expression('10 % 3')
+
+        assert_instance_of BinaryExpression, expression
+        assert_equal TokenType::PERCENT, expression.operator.type
+    end
+
+    def test_equal_equal
+
+        expression = parse_expression('1 == 1')
+
+        assert_instance_of BinaryExpression, expression
+        assert_equal TokenType::EQUAL_EQUAL, expression.operator.type
+    end
+
+    def test_bang_equal
+
+        expression = parse_expression('1 != 2')
+
+        assert_instance_of BinaryExpression, expression
+        assert_equal TokenType::BANG_EQUAL, expression.operator.type
     end
 
     def test_precedence
@@ -82,7 +122,7 @@ class ParserTest < Minitest::Test
         assert_equal TokenType::PLUS, expression.operator.type
         assert_instance_of BinaryExpression, expression.right
         assert_equal TokenType::STAR, expression.right.operator.type
-    end
+    end    
 
     def test_grouping
 
@@ -100,7 +140,7 @@ class ParserTest < Minitest::Test
         assert_instance_of GroupingExpression, expression.left
     end
 
-    def test_unary
+    def test_unary_minus
 
         expression = parse_expression('-5')
 
@@ -108,7 +148,25 @@ class ParserTest < Minitest::Test
         assert_equal TokenType::MINUS, expression.operator.type
     end
 
-    def test_comparison
+    def test_unary_bang
+
+        expression = parse_expression('!true')
+
+        assert_instance_of UnaryExpression, expression
+        assert_equal TokenType::BANG, expression.operator.type
+    end
+
+    def test_nested_unary
+
+        expression = parse_expression('!-5')
+
+        assert_instance_of UnaryExpression, expression
+        assert_equal TokenType::BANG, expression.operator.type
+        assert_instance_of UnaryExpression, expression.right
+        assert_equal TokenType::MINUS, expression.right.operator.type
+    end
+
+    def test_greater
 
         expression = parse_expression('4 > 2')
 
@@ -116,11 +174,51 @@ class ParserTest < Minitest::Test
         assert_equal TokenType::GREATER, expression.operator.type
     end
 
+    def test_greater_equal
+
+        expression = parse_expression('4 >= 2')
+
+        assert_instance_of BinaryExpression, expression
+        assert_equal TokenType::GREATER_EQUAL, expression.operator.type
+    end
+
+    def test_less
+
+        expression = parse_expression('2 < 4')
+
+        assert_instance_of BinaryExpression, expression
+        assert_equal TokenType::LESS, expression.operator.type
+    end
+
+    def test_less_equal
+
+        expression = parse_expression('2 <= 4')
+        
+        assert_instance_of BinaryExpression, expression
+        assert_equal TokenType::LESS_EQUAL, expression.operator.type
+    end
+
     def test_ternary
 
         expression = parse_expression('true ? 1 : 0')
 
         assert_instance_of TernaryExpression, expression
+    end
+
+    def test_logical_or
+
+        expression = parse_expression('true or false')
+
+        assert_instance_of LogicalExpression, expression
+        assert_equal TokenType::OR, expression.operator.type
+    end
+
+    def test_logical_and
+
+        expression = parse_expression('true and false')
+
+        assert_instance_of LogicalExpression, expression
+        assert_equal TokenType::AND, expression.operator.type
     end
 
     # ----- STATEMENTS  ----------------------------------------------------------------
@@ -162,6 +260,17 @@ class ParserTest < Minitest::Test
         assert_instance_of WhileStatement, statements.first
     end
 
+    def test_for_statement
+
+        statements = parse_statement("for (var i = 0; i < 10; i = i + 1) { print i; }")
+        
+        assert_instance_of BlockStatement, statements.first
+        
+        outer_block = statements.first
+        assert_instance_of VariableDeclarationStatement, outer_block.statements[0]
+        assert_instance_of WhileStatement, outer_block.statements[1]
+    end
+
     def test_block_statement
 
         statements = parse_statement("{ print 1; print 2; }")
@@ -176,9 +285,29 @@ class ParserTest < Minitest::Test
         assert_raises(SyntaxError) { parse_statement("print 1") }
     end
 
+    def test_missing_closing_brace_raises
+
+        assert_raises(SyntaxError) { parse_statement("{ print 1; ") }
+    end
+
+    def test_missing_open_parenthesis_raises
+
+        assert_raises(SyntaxError) { parse_statement("if x > 0) { print x; }") }
+    end
+
+    def test_missing_colon_ternary_raises
+
+        assert_raises(SyntaxError) { parse_expression('true ? 1') }
+    end
+
     def test_unclosed_parenthesis_raises
 
         assert_raises(SyntaxError) { parse_statement("if (x > 0 { print x; }") }
+    end
+
+    def test_unclosed_string_raises
+
+        assert_raises(RuntimeError) { parse_expression('"hello') }
     end
 
     def test_invalid_assignment_raises
