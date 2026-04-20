@@ -81,6 +81,28 @@ class Parser
     WhileStatement.new(condition, body)
   end
 
+  def for_statement
+
+    consume(TokenType::LEFT_PAREN, "Expected '(' after 'for'.")
+    initializer = if match?([TokenType::SEMICOLON])
+                    nil
+                  elsif match?([TokenType::VAR])
+                    variable_declaration
+                  else
+                    expression_statement
+                  end
+    condition = peek.type != TokenType::SEMICOLON ? expression() : nil
+    consume(TokenType::SEMICOLON, "Expected ';' after for condition.")
+    increment = peek.type != TokenType::RIGHT_PAREN ? expression() : nil
+    consume(TokenType::RIGHT_PAREN, "Expected ')' after for clauses.")
+    body = statement
+    body = BlockStmt.new([body, ExpressionStmt.new(increment)]) if increment
+    condition ||= LiteralExpr.new(true)
+    body = WhileStatement.new(condition, body)
+    body = BlockStatement.new([initializer, body]) if initializer
+    body
+  end
+
   def at_end?
     peek == TokenType::EOF
   end
