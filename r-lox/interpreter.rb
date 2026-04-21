@@ -17,7 +17,7 @@ class Interpreter
     in PrintStatement               then execute_print(statement)
     in ExpressionStatement          then execute_expression(statement)
     in VariableDeclarationStatement then execute_variable_declaration(statement)
-    in BlockStatement               then execute_block(statement, Environment.new(enclosing: @environment))
+    in BlockStatement               then execute_block(statement.statements, Environment.new(enclosing: @environment))
     in IfStatement                  then execute_if(statement)
     in WhileStatement               then execute_while(statement)
     else

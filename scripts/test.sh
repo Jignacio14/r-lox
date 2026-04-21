@@ -10,6 +10,12 @@ ruby test/scanner_test.rb
 echo "Running parser tests..."
 ruby test/parser_test.rb
 
+echo "Running environment tests..."
+ruby test/environment_test.rb
+
+echo "Running interpreter tests..."
+ruby test/interpreter_test.rb
+
 echo "Running RuboCop (layout)..."
 bundle exec rubocop --only Layout
 

@@ -180,4 +180,44 @@ class InterpreterTest < Minitest::Test
   def test_print_float
     assert_equal('5.5', rlox_output('print 5.5;'))
   end
+
+  def test_variable_declaration
+    assert_equal('10', rlox_output('var x = 10; print x;'))
+  end
+
+  def test_variable_nil_declaration
+    assert_equal('nil', rlox_output('var x; print x;'))
+  end
+
+  def test_variable_reassignment
+    assert_equal('20', rlox_output('var x = 10; x = 20; print x;'))
+  end
+
+  def test_block_scope
+    assert_equal("20\n10", rlox_output('var x = 10; { var x = 20; print x; } print x;'))
+  end
+
+  def test_closure_over_outer
+    assert_equal('20', rlox_output('var x = 10; { x = 20; } print x;'))
+  end
+
+  def test_if_true
+    assert_equal('then branch', rlox_output('if (true) { print "then branch"; } else { print "else branch"; }'))
+  end
+
+  def test_if_false
+    assert_equal('else branch', rlox_output('if (false) { print "then branch"; } else { print "else branch"; }'))
+  end
+
+  def test_while
+    assert_equal("5\n4\n3\n2\n1", rlox_output('var x = 5; while (x > 0) { print x; x = x - 1; }'))
+  end
+
+  def test_for
+    assert_equal("0\n1\n2\n3\n4\n5\n6\n7\n8\n9", rlox_output('for (var i = 0; i < 10; i = i + 1) { print i; }'))
+  end
+
+  def test_undefined_variable
+    assert_raises(RuntimeError) { rlox_evaluate('x') }
+  end
 end
