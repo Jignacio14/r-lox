@@ -4,10 +4,10 @@ require_relative '../r-lox/parser'
 require_relative '../r-lox/interpreter'
 
 def rlox_output(source)
-  tokens = Scanner.new(source).scan_tokens
+  tokens = Scanner.new(source).scan
   statements = Parser.new(tokens).parse
   interpreter = Interpreter.new
-  output = capture_io { interpreter.interpret(statements) }
+  output, = capture_io { interpreter.interpret(statements) }
   output.chomp
 end
 
@@ -17,48 +17,167 @@ def rlox_evaluate(source)
   Interpreter.new.interpret(statements)
 end
 
-class EnvironmentTest < Minitest::Test
-  def test_define_and_get
-    environment = Environment.new
-    environment.define('x', 42.0)
-
-    assert_in_delta(42.0, environment.get('x'))
+class InterpreterTest < Minitest::Test
+  def test_number_literal
+    assert_in_delta(42.0, rlox_evaluate('42'))
   end
 
-  def test_assign
-    environment = Environment.new
-    environment.define('x', 42.0)
-    environment.assign('x', 100.0)
-
-    assert_in_delta(100.0, environment.get('x'))
+  def test_string_literal
+    assert_equal('Hello, RLox!', rlox_evaluate('"Hello, RLox!"'))
   end
 
-  def test_enclosing_environment
-    global_environment = Environment.new
-    global_environment.define('x', 42.0)
-
-    local_environment = Environment.new(enclosing: global_environment)
-
-    assert_in_delta(42.0, local_environment.get('x'))
+  def test_nil_literal
+    assert_nil(rlox_evaluate('nil'))
   end
 
-  def test_assign_in_enclosing_environment
-    global_environment = Environment.new
-    global_environment.define('x', 42.0)
-
-    local_environment = Environment.new(enclosing: global_environment)
-    local_environment.assign('x', 100.0)
-
-    assert_in_delta(100.0, global_environment.get('x'))
+  def test_true_literal
+    assert(rlox_evaluate('true'))
   end
 
-  def test_undefined_variable_raises
-    environment = Environment.new
-    assert_raises(RuntimeError) { environment.get('y') }
+  def test_false_literal
+    refute(rlox_evaluate('false'))
   end
 
-  def test_assign_undefined_variable_raises
-    environment = Environment.new
-    assert_raises(RuntimeError) { environment.assign('y', 50.0) }
+  def test_addition
+    assert_in_delta(5.0, rlox_evaluate('2 + 3'))
+  end
+
+  def test_subtraction
+    assert_in_delta(1.0, rlox_evaluate('5 - 4'))
+  end
+
+  def test_multiplication
+    assert_in_delta(6.0, rlox_evaluate('2 * 3'))
+  end
+
+  def test_division
+    assert_in_delta(2.0, rlox_evaluate('10 / 5'))
+  end
+
+  def test_precedence
+    assert_in_delta(14.0, rlox_evaluate('2 + 3 * 4'))
+  end
+
+  def test_grouping
+    assert_in_delta(20.0, rlox_evaluate('(2 + 3) * 4'))
+  end
+
+  def test_negation
+    assert_in_delta(-5.0, rlox_evaluate('-5'))
+  end
+
+  def test_string_concatenation
+    assert_equal('Hello, World!', rlox_evaluate('"Hello, " + "World!"'))
+  end
+
+  def test_greater
+    assert(rlox_evaluate('5 > 3'))
+    refute(rlox_evaluate('3 > 5'))
+  end
+
+  def test_less
+    assert(rlox_evaluate('3 < 5'))
+    refute(rlox_evaluate('5 < 3'))
+  end
+
+  def test_equality_numbers
+    assert(rlox_evaluate('5 == 5'))
+    refute(rlox_evaluate('5 == 3'))
+  end
+
+  def test_equality_nil
+    assert(rlox_evaluate('nil == nil'))
+    refute(rlox_evaluate('nil == false'))
+  end
+
+  def test_bang_equal_numbers
+    refute(rlox_evaluate('5 != 5'))
+    assert(rlox_evaluate('5 != 3'))
+  end
+
+  def test_bang_equal_nil
+    refute(rlox_evaluate('nil != nil'))
+    assert(rlox_evaluate('nil != false'))
+  end
+
+  def test_bang_false
+    refute(rlox_evaluate('!true'))
+  end
+
+  def test_bang_nil
+    assert(rlox_evaluate('!nil'))
+  end
+
+  def test_bang_true
+    refute(rlox_evaluate('!40'))
+  end
+
+  def test_and_returns_true
+    assert(rlox_evaluate('true and true'))
+  end
+
+  def test_and_returns_false
+    refute(rlox_evaluate('true and false'))
+    refute(rlox_evaluate('false and true'))
+    refute(rlox_evaluate('false and false'))
+  end
+
+  def test_or_returns_true
+    assert(rlox_evaluate('true or true'))
+    assert(rlox_evaluate('true or false'))
+    assert(rlox_evaluate('false or true'))
+  end
+
+  def test_or_returns_false
+    refute(rlox_evaluate('false or false'))
+  end
+
+  def test_and_returns_value
+    assert_in_delta(100.0, rlox_evaluate('42 and 100'))
+  end
+
+  def test_or_returns_value
+    assert_in_delta(42.0, rlox_evaluate('42 or 100'))
+  end
+
+  def test_ternary
+    assert_equal('yes', rlox_evaluate('true ? "yes" : "no"'))
+    assert_equal('no', rlox_evaluate('false ? "yes" : "no"'))
+  end
+
+  def test_type_error_subtraction
+    assert_raises(NoMethodError) { rlox_evaluate('"hello" - "1"') }
+  end
+
+  def test_error_dividion_by_zero
+    assert_raises(RuntimeError) { rlox_evaluate('10 / 0') }
+  end
+
+  def test_print_number
+    assert_equal('3', rlox_output('print 1 + 2;'))
+  end
+
+  def test_print_string
+    assert_equal('Hello, RLox!', rlox_output('print "Hello, RLox!";'))
+  end
+
+  def test_print_nil
+    assert_equal('nil', rlox_output('print nil;'))
+  end
+
+  def test_print_true
+    assert_equal('true', rlox_output('print true;'))
+  end
+
+  def test_print_false
+    assert_equal('false', rlox_output('print false;'))
+  end
+
+  def test_print_integer
+    assert_equal('5', rlox_output('print 5.0;'))
+  end
+
+  def test_print_float
+    assert_equal('5.5', rlox_output('print 5.5;'))
   end
 end

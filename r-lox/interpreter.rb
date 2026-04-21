@@ -27,7 +27,7 @@ class Interpreter
 
   def execute_print(statement)
     value = evaluate(statement.expression)
-    puts value
+    puts rlox_to_string(value)
     nil
   end
 
@@ -176,5 +176,14 @@ class Interpreter
 
   def truthy?(value)
     !!value
+  end
+
+  def rlox_to_string(value)
+    return 'nil' if value.nil?
+    return 'true' if value == true
+    return 'false' if value == false
+    return value.to_i.to_s if value.is_a?(Float) && value == value.to_i
+
+    value.to_s
   end
 end
