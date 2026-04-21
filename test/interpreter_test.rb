@@ -52,12 +52,12 @@ class EnvironmentTest < Minitest::Test
     assert_in_delta(100.0, global_environment.get('x'))
   end
 
-  def test_undefined_variable
+  def test_undefined_variable_raises
     environment = Environment.new
     assert_raises(RuntimeError) { environment.get('y') }
   end
 
-  def test_assign_undefined_variable
+  def test_assign_undefined_variable_raises
     environment = Environment.new
     assert_raises(RuntimeError) { environment.assign('y', 50.0) }
   end
