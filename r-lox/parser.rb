@@ -10,9 +10,7 @@ class Parser
 
   def parse
     statements = []
-    until at_end?
-      statements.append(statement)
-    end
+    statements.append(statement) until at_end?
     statements
   end
 
@@ -23,50 +21,43 @@ class Parser
     return for_statement        if match?([TokenType::FOR])
     return block_statement      if match?([TokenType::LEFT_BRACE])
     return print_statement      if match?([TokenType::PRINT])
+
     expression_statement
   end
 
   def expression_statement
-
     expression = expression()
     consume(TokenType::SEMICOLON, "Expected ';' after expression.")
     ExpressionStatement.new(expression)
   end
 
   def print_statement
-
-    value = expression()
+    value = expression
     consume(TokenType::SEMICOLON, "Expected ';' after value.")
     PrintStatement.new(value)
   end
 
   def variable_declaration
-
-    name = consume(TokenType::IDENTIFIER, "Expected variable name.")
-    initializer = match?([TokenType::EQUAL]) ? expression() : nil
+    name = consume(TokenType::IDENTIFIER, 'Expected variable name.')
+    initializer = match?([TokenType::EQUAL]) ? expression : nil
     consume(TokenType::SEMICOLON, "Expected ';' after variable declaration.")
     VariableDeclarationStatement.new(name, initializer)
   end
 
-    def block_statement
-
+  def block_statement
     BlockStatement.new(block)
   end
 
   def block
-  
     statements = []
-    until peek.type == TokenType::RIGHT_BRACE || at_end?
-      statements.append(statement)
-    end
+    statements.append(statement) until peek.type == TokenType::RIGHT_BRACE || at_end?
     consume(TokenType::RIGHT_BRACE, "Expected '}' after block.")
     statements
   end
 
   def if_statement
-
     consume(TokenType::LEFT_PAREN, "Expected '(' after 'if'.")
-    condition = expression()
+    condition = expression
     consume(TokenType::RIGHT_PAREN, "Expected ')' after if condition.")
     then_branch = statement
     else_branch = match?([TokenType::ELSE]) ? statement : nil
@@ -74,16 +65,14 @@ class Parser
   end
 
   def while_statement
-
     consume(TokenType::LEFT_PAREN, "Expected '(' after 'while'.")
-    condition = expression()
+    condition = expression
     consume(TokenType::RIGHT_PAREN, "Expected ')' after condition.")
     body = statement
     WhileStatement.new(condition, body)
   end
 
   def for_statement
-
     consume(TokenType::LEFT_PAREN, "Expected '(' after 'for'.")
     initializer = if match?([TokenType::SEMICOLON])
                     nil
@@ -92,11 +81,11 @@ class Parser
                   else
                     expression_statement
                   end
-    
-    condition = peek.type != TokenType::SEMICOLON ? expression() : nil
+
+    condition = peek.type == TokenType::SEMICOLON ? nil : expression
     consume(TokenType::SEMICOLON, "Expected ';' after for condition.")
 
-    increment = peek.type != TokenType::RIGHT_PAREN ? expression() : nil
+    increment = peek.type == TokenType::RIGHT_PAREN ? nil : expression
     consume(TokenType::RIGHT_PAREN, "Expected ')' after for clauses.")
 
     body = statement
@@ -108,17 +97,16 @@ class Parser
   end
 
   def expression
-
     assignment
   end
 
   def assignment
-
     expression = conditional
 
     if match?([TokenType::EQUAL])
 
-      raise SyntaxError, "Invalid assignment target." unless expression.is_a?(VariableExpression)
+      raise SyntaxError, 'Invalid assignment target.' unless expression.is_a?(VariableExpression)
+
       return AssignmentExpression.new(expression.name, assignment)
     end
 
@@ -126,21 +114,19 @@ class Parser
   end
 
   def conditional
-
-    expression = logical_or
+    condition = logical_or
 
     if match?([TokenType::QUESTION])
-      then_branch = expression()
+      then_branch = expression
       consume(TokenType::COLON, "Expected ':' after then branch of conditional expression.")
       else_branch = conditional
-      return TernaryExpression.new(expression, then_branch, else_branch)
+      return TernaryExpression.new(condition, then_branch, else_branch)
     end
 
-    expression
+    condition
   end
 
   def logical_or
-
     expression = logical_and
 
     while match?([TokenType::OR])
@@ -153,7 +139,6 @@ class Parser
   end
 
   def logical_and
-
     expression = equality
 
     while match?([TokenType::AND])
@@ -166,7 +151,6 @@ class Parser
   end
 
   def equality
-
     expression = comparison
 
     while match?([TokenType::BANG_EQUAL, TokenType::EQUAL_EQUAL])
@@ -179,7 +163,6 @@ class Parser
   end
 
   def comparison
-
     expression = term
     while match?([TokenType::GREATER, TokenType::GREATER_EQUAL, TokenType::LESS, TokenType::LESS_EQUAL])
       operator = @tokens[@current - 1]
@@ -191,7 +174,6 @@ class Parser
   end
 
   def term
-
     expression = factor
     while match?([TokenType::MINUS, TokenType::PLUS])
       operator = @tokens[@current - 1]
@@ -203,7 +185,6 @@ class Parser
   end
 
   def factor
-
     expression = unary
     while match?([TokenType::SLASH, TokenType::STAR, TokenType::PERCENT])
       operator = @tokens[@current - 1]
@@ -215,7 +196,6 @@ class Parser
   end
 
   def unary
-
     if match?([TokenType::BANG, TokenType::MINUS])
       operator = @tokens[@current - 1]
       right = unary
@@ -226,7 +206,6 @@ class Parser
   end
 
   def primary
-
     if match?([TokenType::FALSE])
       return LiteralExpression.new(false)
     elsif match?([TokenType::TRUE])
@@ -247,7 +226,7 @@ class Parser
       return GroupingExpression.new(expression)
     end
 
-    raise SyntaxError, "Expected expression."
+    raise SyntaxError, 'Expected expression.'
   end
 
   def at_end?
@@ -275,8 +254,8 @@ class Parser
   end
 
   def consume(token_type, message)
-
     return advance if peek.type == token_type
+
     raise SyntaxError, "#{message} Got '#{peek}' instead."
   end
 end
