@@ -227,7 +227,23 @@ class Parser
       return UnaryExpression.new(operator, right)
     end
 
-    primary
+    call
+  end
+
+  def call
+    expression = primary
+
+    while match?([TokenType::LEFT_PAREN])
+      arguments = []
+      until peek.type == TokenType::RIGHT_PAREN
+        arguments << expression
+        break unless match?([TokenType::COMMA])
+      end
+      consume(TokenType::RIGHT_PAREN, "Expected ')' after arguments.")
+      expression = CallExpression.new(expression, arguments)
+    end
+
+    expression
   end
 
   def primary
