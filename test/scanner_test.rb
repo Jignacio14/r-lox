@@ -183,6 +183,16 @@ class ScannerTest < Minitest::Test
     assert_equal TokenType::EOF, tokens.last.type
   end
 
+  # ── Functions ────────────────────────────────────────────────────────────
+
+  def test_fun_keyword
+    assert_equal %i[FUN EOF], types('fun')
+  end
+
+  def test_return_keyword
+    assert_equal %i[RETURN EOF], types('return')
+  end
+
   # ── Combinations ─────────────────────────────────────────────────────────
 
   def test_expression_with_mixed_tokens
