@@ -1,5 +1,6 @@
 require_relative 'token_type'
 require_relative 'environment'
+require_relative 'function'
 
 class Interpreter
   def initialize
@@ -14,12 +15,14 @@ class Interpreter
 
   def execute(statement)
     case statement
-    in PrintStatement               then execute_print(statement)
-    in ExpressionStatement          then execute_expression(statement)
-    in VariableDeclarationStatement then execute_variable_declaration(statement)
-    in BlockStatement               then execute_block(statement.statements, Environment.new(enclosing: @environment))
-    in IfStatement                  then execute_if(statement)
-    in WhileStatement               then execute_while(statement)
+    in PrintStatement                 then execute_print(statement)
+    in ExpressionStatement            then execute_expression(statement)
+    in VariableDeclarationStatement   then execute_variable_declaration(statement)
+    in BlockStatement                 then execute_block(statement.statements, Environment.new(enclosing: @environment))
+    in FunctionDeclarationStatement   then execute_function_declaration(statement)
+    in ReturnStatement                then execute_return(statement)
+    in IfStatement                    then execute_if(statement)
+    in WhileStatement                 then execute_while(statement)
     else
       raise "Unknown statement type: #{statement.class}"
     end
@@ -51,6 +54,17 @@ class Interpreter
     @environment = previous
   end
 
+  def execute_function_declaration(statement)
+    function = LoxFunction.new(statement, @environment)
+    @environment.define(statement.name.lexeme, function)
+    nil
+  end
+
+  def execute_return(statement)
+    value = statement.value ? evaluate(statement.value) : nil
+    raise ReturnValue, value
+  end
+
   def execute_if(statement)
     if truthy?(evaluate(statement.condition))
       execute(statement.then_branch)
@@ -75,6 +89,7 @@ class Interpreter
     in TernaryExpression          then evaluate_ternary(expression)
     in VariableExpression         then @environment.get(expression.name.lexeme)
     in AssignmentExpression       then evaluate_assignment(expression)
+    in CallExpression             then evaluate_call(expression)
     else
       raise "Unknown expression type: #{expression.class}"
     end
@@ -170,6 +185,18 @@ class Interpreter
     value = evaluate(expression.value)
     @environment.assign(expression.name.lexeme, value)
     value
+  end
+
+  def evaluate_call(expression)
+    callee = evaluate(expression.callee)
+
+    raise 'Can only call functions.' unless callee.respond_to?(:call) && callee.respond_to?(:arity)
+
+    arguments = expression.arguments.map { |arg| evaluate(arg) }
+
+    raise "Expected #{callee.arity} arguments but got #{arguments.length}." unless arguments.length == callee.arity
+
+    callee.call(self, arguments)
   end
 
   private

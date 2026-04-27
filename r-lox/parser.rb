@@ -235,12 +235,12 @@ class Parser
 
     while match?([TokenType::LEFT_PAREN])
       arguments = []
-      until peek.type == TokenType::RIGHT_PAREN
+      unless peek.type == TokenType::RIGHT_PAREN
         arguments << expression
-        break unless match?([TokenType::COMMA])
+        arguments << expression while match?([TokenType::COMMA])
       end
       consume(TokenType::RIGHT_PAREN, "Expected ')' after arguments.")
-      expression = CallExpression.new(expression, arguments)
+      expression = CallExpression.new(expr, arguments)
     end
 
     expression
