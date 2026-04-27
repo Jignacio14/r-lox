@@ -15,12 +15,14 @@ class Parser
   end
 
   def statement
-    return variable_declaration if match?([TokenType::VAR])
-    return if_statement         if match?([TokenType::IF])
-    return while_statement      if match?([TokenType::WHILE])
-    return for_statement        if match?([TokenType::FOR])
-    return block_statement      if match?([TokenType::LEFT_BRACE])
-    return print_statement      if match?([TokenType::PRINT])
+    return function_declaration   if match?([TokenType::FUN])
+    return return_statement       if match?([TokenType::RETURN])
+    return variable_declaration   if match?([TokenType::VAR])
+    return if_statement           if match?([TokenType::IF])
+    return while_statement        if match?([TokenType::WHILE])
+    return for_statement          if match?([TokenType::FOR])
+    return block_statement        if match?([TokenType::LEFT_BRACE])
+    return print_statement        if match?([TokenType::PRINT])
 
     expression_statement
   end
@@ -29,6 +31,29 @@ class Parser
     expression = expression()
     consume(TokenType::SEMICOLON, "Expected ';' after expression.")
     ExpressionStatement.new(expression)
+  end
+
+  def function_declaration
+    name = consume(TokenType::IDENTIFIER, 'Expected function name.')
+    consume(TokenType::LEFT_PAREN, "Expected '(' after function name.")
+
+    parameters = []
+    until peek.type == TokenType::RIGHT_PAREN
+      parameters << consume(TokenType::IDENTIFIER, 'Expected parameter name.')
+      break unless match?([TokenType::COMMA])
+    end
+
+    consume(TokenType::RIGHT_PAREN, "Expected ')' after parameters.")
+    consume(TokenType::LEFT_BRACE, "Expected '{' before function body.")
+
+    body = block
+    FunctionDeclarationStatement.new(name, parameters, body)
+  end
+
+  def return_statement
+    value = peek.type == TokenType::SEMICOLON ? nil : expression
+    consume(TokenType::SEMICOLON, "Expected ';' after return value.")
+    ReturnStatement.new(value)
   end
 
   def print_statement
