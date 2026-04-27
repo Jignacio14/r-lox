@@ -210,6 +210,19 @@ class ScannerTest < Minitest::Test
                  types('10 <= 20')
   end
 
+  def test_function_declaration_tokens
+    assert_equal %i[
+      FUN IDENTIFIER LEFT_PAREN IDENTIFIER COMMA IDENTIFIER
+      RIGHT_PAREN LEFT_BRACE RETURN IDENTIFIER PLUS IDENTIFIER
+      SEMICOLON RIGHT_BRACE EOF
+    ], types('fun f(a, b) { return a + b; }')
+  end
+
+  def test_function_call_tokens
+    assert_equal %i[IDENTIFIER LEFT_PAREN NUMBER COMMA NUMBER RIGHT_PAREN SEMICOLON EOF],
+                 types('f(1, 2);')
+  end
+
   # ── Errors ────────────────────────────────────────────────────────────────
 
   def test_unexpected_character_raises
