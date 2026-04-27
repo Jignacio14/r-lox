@@ -40,6 +40,26 @@ class VariableDeclarationStatement < Statement
   end
 end
 
+class FunctionDeclarationStatement < Statement
+  attr_reader :name, :parameters, :body
+
+  def initialize(name, parameters, body)
+    super()
+    @name = name
+    @parameters = parameters
+    @body = body
+  end
+end
+
+class ReturnStatement < Statement
+  attr_reader :value
+
+  def initialize(value)
+    super()
+    @value = value
+  end
+end
+
 class IfStatement < Statement
   attr_reader :condition, :then_branch, :else_branch
 
