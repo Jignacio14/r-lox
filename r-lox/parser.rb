@@ -231,7 +231,7 @@ class Parser
   end
 
   def call
-    expression = primary
+    expr = primary
 
     while match?([TokenType::LEFT_PAREN])
       arguments = []
@@ -240,10 +240,10 @@ class Parser
         arguments << expression while match?([TokenType::COMMA])
       end
       consume(TokenType::RIGHT_PAREN, "Expected ')' after arguments.")
-      expression = CallExpression.new(expr, arguments)
+      expr = CallExpression.new(expr, arguments)
     end
 
-    expression
+    expr
   end
 
   def primary
