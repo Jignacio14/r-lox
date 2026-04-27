@@ -42,6 +42,16 @@ class UnaryExpression < Expression
   end
 end
 
+class CallExpression < Expression
+  attr_reader :callee, :arguments
+
+  def initialize(callee, arguments)
+    super()
+    @callee = callee
+    @arguments = arguments
+  end
+end
+
 class VariableExpression < Expression
   attr_reader :name
 

@@ -183,6 +183,16 @@ class ScannerTest < Minitest::Test
     assert_equal TokenType::EOF, tokens.last.type
   end
 
+  # ── Functions ────────────────────────────────────────────────────────────
+
+  def test_fun_keyword
+    assert_equal %i[FUN EOF], types('fun')
+  end
+
+  def test_return_keyword
+    assert_equal %i[RETURN EOF], types('return')
+  end
+
   # ── Combinations ─────────────────────────────────────────────────────────
 
   def test_expression_with_mixed_tokens
@@ -198,6 +208,19 @@ class ScannerTest < Minitest::Test
   def test_comparison_expression
     assert_equal %i[NUMBER LESS_EQUAL NUMBER EOF],
                  types('10 <= 20')
+  end
+
+  def test_function_declaration_tokens
+    assert_equal %i[
+      FUN IDENTIFIER LEFT_PAREN IDENTIFIER COMMA IDENTIFIER
+      RIGHT_PAREN LEFT_BRACE RETURN IDENTIFIER PLUS IDENTIFIER
+      SEMICOLON RIGHT_BRACE EOF
+    ], types('fun f(a, b) { return a + b; }')
+  end
+
+  def test_function_call_tokens
+    assert_equal %i[IDENTIFIER LEFT_PAREN NUMBER COMMA NUMBER RIGHT_PAREN SEMICOLON EOF],
+                 types('f(1, 2);')
   end
 
   # ── Errors ────────────────────────────────────────────────────────────────

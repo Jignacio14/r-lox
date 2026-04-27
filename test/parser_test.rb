@@ -264,6 +264,19 @@ class ParserTest < Minitest::Test
     assert_equal 2, statements.first.statements.length
   end
 
+  def test_function_declaration
+    statements = parse_statement('fun f(a, b) { return a + b; }')
+
+    assert_instance_of FunctionDeclarationStatement, statements.first
+  end
+
+  def test_return_statement
+    statements = parse_statement('fun f() { return 42; }')
+    body = statements.first.body
+
+    assert_instance_of ReturnStatement, body.first
+  end
+
   # ----- ERRORS  ----------------------------------------------------------------
 
   def test_missing_semicolon_raises
