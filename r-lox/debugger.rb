@@ -6,12 +6,22 @@ class Debugger < Interpreter
   def initialize(source)
     super()
     @source_lines = source.lines
-    @tty = File.open('/dev/tty', 'r+')
+  end
+
+  def interpret(statements)
+    File.open('/dev/tty', 'r+') do |tty|
+      @tty = tty
+      super
+    end
   end
 
   def execute(statement)
-    source_line = @source_lines[statement.line - 1]&.rstrip
-    @tty.puts "[line #{statement.line}] #{source_line}"
+    if statement.line.nil?
+      @tty.puts '[line ?] (unknown source line)'
+    else
+      source_line = @source_lines[statement.line - 1]&.rstrip
+      @tty.puts "[line #{statement.line}] #{source_line}"
+    end
     print_variables
     @tty.print '(n)ext > '
     @tty.flush

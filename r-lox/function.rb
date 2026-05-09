@@ -9,7 +9,7 @@ class ReturnValue < StandardError
 end
 
 class LoxFunction
-  attr_reader :arity
+  attr_reader :arity, :declaration
 
   def initialize(declaration, closure_environment)
     @declaration = declaration
