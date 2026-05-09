@@ -21,7 +21,7 @@ class Scanner
       tokens << token unless token.nil?
     end
 
-    tokens << Token.new(TokenType::EOF)
+    tokens << Token.new(TokenType::EOF, nil, nil, @line)
   end
 
   def number
@@ -49,27 +49,27 @@ class Scanner
     when Characters::SPACE, Characters::CARRIAGE_RETURN, Characters::TAB
       nil
     when Characters::LEFT_PAREN
-      Token.new(TokenType::LEFT_PAREN)
+      Token.new(TokenType::LEFT_PAREN, nil, nil, @line)
     when Characters::RIGHT_PAREN
-      Token.new(TokenType::RIGHT_PAREN)
+      Token.new(TokenType::RIGHT_PAREN, nil, nil, @line)
     when Characters::LEFT_BRACE
-      Token.new(TokenType::LEFT_BRACE)
+      Token.new(TokenType::LEFT_BRACE, nil, nil, @line)
     when Characters::RIGHT_BRACE
-      Token.new(TokenType::RIGHT_BRACE)
+      Token.new(TokenType::RIGHT_BRACE, nil, nil, @line)
     when Characters::COMMA
-      Token.new(TokenType::COMMA)
+      Token.new(TokenType::COMMA, nil, nil, @line)
     when Characters::MINUS
-      Token.new(TokenType::MINUS)
+      Token.new(TokenType::MINUS, nil, nil, @line)
     when Characters::SEMICOLON
-      Token.new(TokenType::SEMICOLON)
+      Token.new(TokenType::SEMICOLON, nil, nil, @line)
     when Characters::QUESTION
-      Token.new(TokenType::QUESTION)
+      Token.new(TokenType::QUESTION, nil, nil, @line)
     when Characters::COLON
-      Token.new(TokenType::COLON)
+      Token.new(TokenType::COLON, nil, nil, @line)
     when Characters::PERCENT
-      Token.new(TokenType::PERCENT)
+      Token.new(TokenType::PERCENT, nil, nil, @line)
     when Characters::STAR
-      Token.new(TokenType::STAR)
+      Token.new(TokenType::STAR, nil, nil, @line)
     when Characters::SLASH
       handle_slash
     when Characters::NUMBER
@@ -123,15 +123,15 @@ class Scanner
 
       nil
     else
-      Token.new(TokenType::SLASH)
+      Token.new(TokenType::SLASH, nil, nil, @line)
     end
   end
 
   def one_or_two_char_token(expected_second_char, single_type, double_type)
     if match?(expected_second_char)
-      Token.new(double_type)
+      Token.new(double_type, nil, nil, @line)
     else
-      Token.new(single_type)
+      Token.new(single_type, nil, nil, @line)
     end
   end
 

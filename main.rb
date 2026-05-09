@@ -1,20 +1,25 @@
 require_relative 'r-lox/scanner'
 require_relative 'r-lox/parser'
 require_relative 'r-lox/interpreter'
+require_relative 'r-lox/debugger'
 
-def run(source)
+def run(source, debug: false)
   tokens = Scanner.new(source).scan
   statements = Parser.new(tokens).parse
-  Interpreter.new.interpret(statements)
+  interpreter = debug ? Debugger.new(source) : Interpreter.new
+  interpreter.interpret(statements)
 end
 
 def main
-  if $stdin.tty?
+  debug = !ARGV.delete('--debug').nil?
+  if ARGV[0]
+    run(File.read(ARGV[0]), debug: debug)
+  elsif $stdin.tty?
     while (line = $stdin.gets)
-      run(line)
+      run(line, debug: debug)
     end
   else
-    run($stdin.read)
+    run($stdin.read, debug: debug)
   end
 end
 
