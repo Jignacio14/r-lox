@@ -11,7 +11,9 @@ class Debugger < Interpreter
 
   def execute(statement)
     source_line = @source_lines[statement.line - 1]&.rstrip
-    @tty.print "[line #{statement.line}] #{source_line}\n(n)ext > "
+    @tty.puts "[line #{statement.line}] #{source_line}"
+    print_variables
+    @tty.print '(n)ext > '
     @tty.flush
     loop do
       input = @tty.gets&.chomp&.strip
@@ -21,5 +23,21 @@ class Debugger < Interpreter
       @tty.flush
     end
     super
+  end
+
+  private
+
+  def print_variables
+    vars = @environment.current_variables
+    return if vars.empty?
+
+    @tty.puts '  Variables:'
+    vars.each { |name, value| @tty.puts "    #{name} = #{debug_value(value)}" }
+  end
+
+  def debug_value(value)
+    return "<fn #{value.declaration.name.lexeme}>" if value.is_a?(LoxFunction)
+
+    rlox_to_string(value)
   end
 end

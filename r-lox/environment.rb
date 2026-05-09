@@ -15,6 +15,10 @@ class Environment
     raise "Undefined variable '#{name}'."
   end
 
+  def current_variables
+    @values.dup
+  end
+
   def assign(name, value)
     if @values.key?(name)
 
