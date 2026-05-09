@@ -40,6 +40,18 @@ ruby test/integration_test.rb
 echo
 echo "================================================"
 echo
+echo "Running debugger tests..."
+ruby test/debugger_test.rb
+
+echo
+echo "================================================"
+echo
+echo "Running debugger integration tests..."
+ruby test/debugger_integration_test.rb
+
+echo
+echo "================================================"
+echo
 echo "Running RuboCop (layout)..."
 bundle exec rubocop --only Layout
 

@@ -8,19 +8,25 @@ class Debugger < Interpreter
   CONTEXT_LINES = 5
   PROMPT        = '(rlox) '
 
-  def initialize(source)
+  def initialize(source, tty: nil)
     super()
     @source_lines    = source.lines
     @call_stack      = [Frame.new('<main>', {}, nil)]
     @continue        = false
     @step_over_depth = nil
     @breakpoints     = Set.new
+    @injected_tty    = tty
   end
 
   def interpret(statements)
-    File.open('/dev/tty', 'r+') do |tty|
-      @tty = tty
+    if @injected_tty
+      @tty = @injected_tty
       super
+    else
+      File.open('/dev/tty', 'r+') do |tty|
+        @tty = tty
+        super
+      end
     end
   end
 
@@ -108,7 +114,7 @@ class Debugger < Interpreter
     case subcmd
     when 'b', 'breakpoints'
       print_breakpoints
-    when 'locals'
+    when 'l', 'locals'
       print_variables
     else
       @tty.puts '  Usage: info breakpoints | info locals'
@@ -178,7 +184,7 @@ class Debugger < Interpreter
   end
 
   def print_variables
-    vars = @environment.current_variables
+    vars = @environment.locals
     return if vars.empty?
 
     @tty.puts '  Variables:'
