@@ -19,7 +19,14 @@ class Debugger < Interpreter
       input = @tty.gets&.chomp&.strip
       break if ['n', ''].include?(input)
 
-      @tty.print "Unknown command '#{input}'. Use 'n' to step > "
+      if %w[h help].include?(input)
+        print_help
+        @tty.print '(n)ext > '
+        @tty.flush
+        next
+      end
+
+      @tty.print "Unknown command '#{input}'. Type 'h' for help > "
       @tty.flush
     end
     super
@@ -33,6 +40,12 @@ class Debugger < Interpreter
 
     @tty.puts '  Variables:'
     vars.each { |name, value| @tty.puts "    #{name} = #{debug_value(value)}" }
+  end
+
+  def print_help
+    @tty.puts '  Commands:'
+    @tty.puts '    n, <enter>  Step to the next statement'
+    @tty.puts '    h, help     Show this help message'
   end
 
   def debug_value(value)
