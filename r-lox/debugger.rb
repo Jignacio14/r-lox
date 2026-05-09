@@ -6,13 +6,15 @@ class Debugger < Interpreter
   Frame = Struct.new(:name, :args, :line)
 
   CONTEXT_LINES = 5
+  PROMPT        = '(rlox) '
 
   def initialize(source)
     super()
-    @source_lines = source.lines
-    @call_stack   = [Frame.new('<main>', {}, nil)]
-    @continue     = false
-    @breakpoints  = Set.new
+    @source_lines    = source.lines
+    @call_stack      = [Frame.new('<main>', {}, nil)]
+    @continue        = false
+    @step_over_depth = nil
+    @breakpoints     = Set.new
   end
 
   def interpret(statements)
@@ -25,20 +27,24 @@ class Debugger < Interpreter
   def execute(statement)
     @call_stack.last.line = statement.line
 
-    if @continue
+    if running_silently?
       return super unless @breakpoints.include?(statement.line)
 
       @continue = false
       @tty.puts "Breakpoint hit at line #{statement.line}"
     end
 
+    @step_over_depth = nil
     print_current_line(statement.line)
-    print_variables
     wait_for_command
     super
   end
 
   private
+
+  def running_silently?
+    @continue || (@step_over_depth && @call_stack.length > @step_over_depth)
+  end
 
   def invoke_function(callee, arguments)
     return super unless callee.is_a?(LoxFunction)
@@ -73,7 +79,10 @@ class Debugger < Interpreter
 
   def break_command?(cmd, args)
     case cmd
-    when nil, 'n', 'next' then return true
+    when nil, 's', 'step' then return true
+    when 'n', 'next'
+      @step_over_depth = @call_stack.length
+      return true
     when 'c', 'continue'
       @continue = true
       return true
@@ -81,6 +90,7 @@ class Debugger < Interpreter
     when 'b', 'break'               then add_breakpoint(args.first)
     when 'd', 'delete'              then remove_breakpoint(args.first)
     when 'i', 'info'                then handle_info(args.first)
+    when 'il'                       then print_variables
     when 'l', 'list'                then print_source_context(@call_stack.last.line)
     when 'bt', 'backtrace', 'where' then print_backtrace
     when 'h', 'help'                then print_help
@@ -90,7 +100,7 @@ class Debugger < Interpreter
   end
 
   def prompt
-    @tty.print '(n)ext > '
+    @tty.print PROMPT
     @tty.flush
   end
 
@@ -98,8 +108,10 @@ class Debugger < Interpreter
     case subcmd
     when 'b', 'breakpoints'
       print_breakpoints
+    when 'locals'
+      print_variables
     else
-      @tty.puts "  Unknown info command. Try 'info breakpoints'."
+      @tty.puts '  Usage: info breakpoints | info locals'
     end
   end
 
@@ -135,10 +147,13 @@ class Debugger < Interpreter
     @tty.puts '  Backtrace:'
     @call_stack.reverse.each_with_index do |frame, index|
       location = frame.line ? " at line #{frame.line}" : ''
-      args_str = frame.args.map { |k, v| "#{k}=#{debug_value(v)}" }.join(', ')
-      label    = args_str.empty? ? frame.name : "#{frame.name}(#{args_str})"
-      @tty.puts "    ##{index}  #{label}#{location}"
+      @tty.puts "    ##{index}  #{frame_label(frame)}#{location}"
     end
+  end
+
+  def frame_label(frame)
+    args_str = frame.args.map { |k, v| "#{k}=#{debug_value(v)}" }.join(', ')
+    args_str.empty? ? frame.name : "#{frame.name}(#{args_str})"
   end
 
   def print_source_context(current_line)
@@ -172,11 +187,13 @@ class Debugger < Interpreter
 
   def print_help
     @tty.puts '  Commands:'
-    @tty.puts '    n, next              Step to the next statement'
+    @tty.puts '    s, step              Step into the next statement (follows calls)'
+    @tty.puts '    n, next              Step over the next statement (skips calls)'
     @tty.puts '    c, continue          Run until finished or next breakpoint'
     @tty.puts '    b, break <line>      Set a breakpoint at <line>'
     @tty.puts '    d, delete <line>     Remove the breakpoint at <line>'
     @tty.puts '    i b, info breakpoints  List all breakpoints'
+    @tty.puts '    il, info locals        List all local variables in the current scope'
     @tty.puts '    l, list              Show source code around current line'
     @tty.puts '    bt, backtrace, where Show the call stack'
     @tty.puts '    q, quit              Exit the debugger'
