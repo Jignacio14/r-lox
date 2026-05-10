@@ -15,25 +15,26 @@ class Parser
   end
 
   def statement
-    return function_declaration   if match?([TokenType::FUN])
-    return return_statement       if match?([TokenType::RETURN])
-    return variable_declaration   if match?([TokenType::VAR])
-    return if_statement           if match?([TokenType::IF])
-    return while_statement        if match?([TokenType::WHILE])
-    return for_statement          if match?([TokenType::FOR])
-    return block_statement        if match?([TokenType::LEFT_BRACE])
-    return print_statement        if match?([TokenType::PRINT])
+    line = peek.line
+    return function_declaration(line)   if match?([TokenType::FUN])
+    return return_statement(line)       if match?([TokenType::RETURN])
+    return variable_declaration(line)   if match?([TokenType::VAR])
+    return if_statement(line)           if match?([TokenType::IF])
+    return while_statement(line)        if match?([TokenType::WHILE])
+    return for_statement(line)          if match?([TokenType::FOR])
+    return block_statement(line)        if match?([TokenType::LEFT_BRACE])
+    return print_statement(line)        if match?([TokenType::PRINT])
 
-    expression_statement
+    expression_statement(line)
   end
 
-  def expression_statement
+  def expression_statement(line = nil)
     expression = expression()
     consume(TokenType::SEMICOLON, "Expected ';' after expression.")
-    ExpressionStatement.new(expression)
+    ExpressionStatement.new(expression, line)
   end
 
-  def function_declaration
+  def function_declaration(line = nil)
     name = consume(TokenType::IDENTIFIER, 'Expected function name.')
     consume(TokenType::LEFT_PAREN, "Expected '(' after function name.")
 
@@ -47,30 +48,30 @@ class Parser
     consume(TokenType::LEFT_BRACE, "Expected '{' before function body.")
 
     body = block
-    FunctionDeclarationStatement.new(name, parameters, body)
+    FunctionDeclarationStatement.new(name, parameters, body, line)
   end
 
-  def return_statement
+  def return_statement(line = nil)
     value = peek.type == TokenType::SEMICOLON ? nil : expression
     consume(TokenType::SEMICOLON, "Expected ';' after return value.")
-    ReturnStatement.new(value)
+    ReturnStatement.new(value, line)
   end
 
-  def print_statement
+  def print_statement(line = nil)
     value = expression
     consume(TokenType::SEMICOLON, "Expected ';' after value.")
-    PrintStatement.new(value)
+    PrintStatement.new(value, line)
   end
 
-  def variable_declaration
+  def variable_declaration(line = nil)
     name = consume(TokenType::IDENTIFIER, 'Expected variable name.')
     initializer = match?([TokenType::EQUAL]) ? expression : nil
     consume(TokenType::SEMICOLON, "Expected ';' after variable declaration.")
-    VariableDeclarationStatement.new(name, initializer)
+    VariableDeclarationStatement.new(name, initializer, line)
   end
 
-  def block_statement
-    BlockStatement.new(block)
+  def block_statement(line = nil)
+    BlockStatement.new(block, line)
   end
 
   def block
@@ -80,31 +81,31 @@ class Parser
     statements
   end
 
-  def if_statement
+  def if_statement(line = nil)
     consume(TokenType::LEFT_PAREN, "Expected '(' after 'if'.")
     condition = expression
     consume(TokenType::RIGHT_PAREN, "Expected ')' after if condition.")
     then_branch = statement
     else_branch = match?([TokenType::ELSE]) ? statement : nil
-    IfStatement.new(condition, then_branch, else_branch)
+    IfStatement.new(condition, then_branch, else_branch, line)
   end
 
-  def while_statement
+  def while_statement(line = nil)
     consume(TokenType::LEFT_PAREN, "Expected '(' after 'while'.")
     condition = expression
     consume(TokenType::RIGHT_PAREN, "Expected ')' after condition.")
     body = statement
-    WhileStatement.new(condition, body)
+    WhileStatement.new(condition, body, line)
   end
 
-  def for_statement
+  def for_statement(line = nil)
     consume(TokenType::LEFT_PAREN, "Expected '(' after 'for'.")
     initializer = if match?([TokenType::SEMICOLON])
                     nil
                   elsif match?([TokenType::VAR])
-                    variable_declaration
+                    variable_declaration(line)
                   else
-                    expression_statement
+                    expression_statement(line)
                   end
 
     condition = peek.type == TokenType::SEMICOLON ? nil : expression
@@ -114,10 +115,10 @@ class Parser
     consume(TokenType::RIGHT_PAREN, "Expected ')' after for clauses.")
 
     body = statement
-    body = BlockStatement.new([body, ExpressionStatement.new(increment)]) if increment
+    body = BlockStatement.new([body, ExpressionStatement.new(increment, line)], line) if increment
     condition ||= LiteralExpr.new(true)
-    body = WhileStatement.new(condition, body)
-    body = BlockStatement.new([initializer, body]) if initializer
+    body = WhileStatement.new(condition, body, line)
+    body = BlockStatement.new([initializer, body], line) if initializer
     body
   end
 

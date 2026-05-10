@@ -15,19 +15,17 @@ class Environment
     raise "Undefined variable '#{name}'."
   end
 
+  def locals
+    @values.dup
+  end
+
   def assign(name, value)
     if @values.key?(name)
-
       @values[name] = value
-      return
-    end
-
-    if @enclosing
-
+    elsif @enclosing
       @enclosing.assign(name, value)
-      return
+    else
+      raise "Undefined variable '#{name}'."
     end
-
-    raise "Undefined variable '#{name}'."
   end
 end

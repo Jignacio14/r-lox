@@ -196,10 +196,14 @@ class Interpreter
 
     raise "Expected #{callee.arity} arguments but got #{arguments.length}." unless arguments.length == callee.arity
 
-    callee.call(self, arguments)
+    invoke_function(callee, arguments)
   end
 
   private
+
+  def invoke_function(callee, arguments)
+    callee.call(self, arguments)
+  end
 
   def truthy?(value)
     !!value
