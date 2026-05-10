@@ -34,6 +34,12 @@ ruby test/function_test.rb
 echo
 echo "================================================"
 echo
+echo "Running integration tests..."
+ruby test/integration_test.rb
+
+echo
+echo "================================================"
+echo
 echo "Running RuboCop (layout)..."
 bundle exec rubocop --only Layout
 

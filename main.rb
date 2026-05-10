@@ -1,22 +1,20 @@
-# frozen_string_literal: true
-
 require_relative 'r-lox/scanner'
+require_relative 'r-lox/parser'
+require_relative 'r-lox/interpreter'
 
-def print_tokens(source)
-  scanner = Scanner.new(source)
-  tokens = scanner.scan
-  tokens.each do |token|
-    puts token
-  end
+def run(source)
+  tokens = Scanner.new(source).scan
+  statements = Parser.new(tokens).parse
+  Interpreter.new.interpret(statements)
 end
 
 def main
   if $stdin.tty?
     while (line = $stdin.gets)
-      print_tokens(line)
+      run(line)
     end
   else
-    print_tokens($stdin.read)
+    run($stdin.read)
   end
 end
 
