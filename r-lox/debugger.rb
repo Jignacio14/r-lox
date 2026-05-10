@@ -16,6 +16,8 @@ class Debugger < Interpreter
     @step_over_depth = nil
     @breakpoints     = Set.new
     @injected_tty    = tty
+    @last_cmd        = nil
+    @last_args       = []
   end
 
   def interpret(statements)
@@ -31,6 +33,8 @@ class Debugger < Interpreter
   end
 
   def execute(statement)
+    return super if statement.is_a?(BlockStatement)
+
     @call_stack.last.line = statement.line
 
     if running_silently?
@@ -77,6 +81,10 @@ class Debugger < Interpreter
     loop do
       raw = @tty.gets&.chomp&.strip
       cmd, *args = raw&.split
+      if cmd.nil? && @last_cmd
+        cmd  = @last_cmd
+        args = @last_args
+      end
       break if break_command?(cmd, args)
 
       prompt
@@ -85,11 +93,19 @@ class Debugger < Interpreter
 
   def break_command?(cmd, args)
     case cmd
-    when nil, 's', 'step' then return true
+    when nil then return false
+    when 's', 'step'
+      @last_cmd = cmd
+      @last_args = args
+      return true
     when 'n', 'next'
+      @last_cmd = cmd
+      @last_args = args
       @step_over_depth = @call_stack.length
       return true
     when 'c', 'continue'
+      @last_cmd = cmd
+      @last_args = args
       @continue = true
       return true
     when 'q', 'quit'                then exit(0)

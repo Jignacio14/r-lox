@@ -69,7 +69,7 @@ class DebuggerIntegrationTest < Minitest::Test
   end
 
   def test_counter_step_over_produces_correct_output
-    # n: var i=1, n: while statement (runs the full loop without entering)
+    # n: var i=1, n: while — enters loop body, nil-from-empty-tty steps through remaining
     _, program_out = debug_file('counter.lox', 'n', 'n')
 
     assert_equal "1\n2\n3", program_out

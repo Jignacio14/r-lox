@@ -8,6 +8,9 @@ def run(source, debug: false)
   statements = Parser.new(tokens).parse
   interpreter = debug ? Debugger.new(source) : Interpreter.new
   interpreter.interpret(statements)
+rescue SyntaxError, RuntimeError => e
+  warn "[error] #{e.message}"
+  exit(1)
 end
 
 def main
