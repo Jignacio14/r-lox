@@ -1,20 +1,20 @@
 # r-lox
 
-R-lox es un caso mas de "Yet another implementation of lox" hecho en ruby basado en el libro crafting interpreters y las clases de lenguajes y compiladoresde la facultad de Ingenieria de la universidad de Buenos Aires
+R-lox es un caso más de "Yet another implementation of lox" hecho en Ruby, basado en el libro Crafting Interpreters y las clases de lenguajes y compiladores de la facultad de Ingeniería de la Universidad de Buenos Aires.
 
 ## Debugger
 
-El interprete no agrega ninguna feature particular, tales como: programacion orientada objetos o alguna que otra azucar sintactica presente en algunos lenguajes de programacion modernos que facilitan la programacion. Sin embargo, para esta implementacion de lox se construye un debugger basado en la interfaz de [gdb](https://sourceware.org/gdb/) con algunas de sus funcionalidades para permitir a los usuarios debbugear sus programas en lox
+El intérprete no agrega ninguna feature particular, tales como: programación orientada a objetos o alguna que otra azúcar sintáctica presente en algunos lenguajes de programación modernos que facilitan la programación. Sin embargo, para esta implementación de lox se construye un debugger basado en la interfaz de [gdb](https://sourceware.org/gdb/) con algunas de sus funcionalidades para permitir a los usuarios debuggear sus programas en lox.
 
-### Por que un debugger ?
+### ¿Por qué un debugger?
 
-De manera muy resumida un interprete de un lenguaje de programacion esta compuesto de:
+De manera muy resumida, un intérprete de un lenguaje de programación está compuesto de:
 
-- un scanner: el cual convierte el texto de los archivos a ejecutar en tokens y valida reglas definidas del lenguaje
+- un scanner: el cual convierte el texto de los archivos a ejecutar en tokens y valida las reglas definidas del lenguaje
 - un parser: que construye y valida los statements
-- un interprete: que toma los statements y los ejecuta en el lenguaje anfitrion
+- un intérprete: que toma los statements y los ejecuta en el lenguaje anfitrión
 
-Por lo tanto todo programa en tiempo de ejecucion se puede pensar como una lista de instrucciones que va a ser ejecutada una a una, haciendo que el elemento interno "el interprete" pueda ser pensado como un iterador.
+Por lo tanto, todo programa en tiempo de ejecución se puede pensar como una lista de instrucciones que va a ser ejecutada una a una, haciendo que el elemento interno "el intérprete" pueda ser pensado como un iterador.
 
 ```
 ┌─────────────┐      ┌─────────────┐     ┌─────────────┐     ┌─────────────┐
@@ -25,7 +25,7 @@ Por lo tanto todo programa en tiempo de ejecucion se puede pensar como una lista
                       [ interprete ]
 ```
 
-Siguiendo esta idea, al agregar la posibilidad de que un este programa permita la intervencion del usuario mediante la entrada estandar, entonces se consigue la base necesaria para construir un debugger. Y apartir de alli otras cosas como breakpoints, da la posibilidad de visualizar el codigo el cual se esta por ejecutar, ver las variables y sus valores entre otras cosas, serian responsabilidad de esta nueva capa.
+Siguiendo esta idea, al agregar la posibilidad de que este programa permita la intervención del usuario mediante la entrada estándar, entonces se consigue la base necesaria para construir un debugger. Y a partir de allí, otras cosas como breakpoints, la posibilidad de visualizar el código que se está por ejecutar, ver las variables y sus valores, entre otras cosas, serían responsabilidad de esta nueva capa.
 
 
 ```
@@ -50,7 +50,7 @@ Siguiendo esta idea, al agregar la posibilidad de que un este programa permita l
 
 ### Interfaz
 
-El dubbuger de r-lox posee la siguiente interfaz y permite realizar las siguientes operaciones:
+El debugger de r-lox posee la siguiente interfaz y permite realizar las siguientes operaciones:
 
 | Comando            | Abreviatura   | Argumento | Descripción                                                          |
 | ------------------ | ------------- | --------- | -------------------------------------------------------------------- |
@@ -66,7 +66,12 @@ El dubbuger de r-lox posee la siguiente interfaz y permite realizar las siguient
 | `quit`             | `q`           |           | Sale del depurador.                                                  |
 | `help`             | `h`           |           | Muestra los comandos disponibles.                                    |
 
-Para lo cual se necesita invocar la ejecucion del programa con el flag de debugging
+Para lo cual se necesita invocar la ejecución del programa con el flag de debugging:
 
     r-lox --debug <archivo>
 
+### ¿Cómo está implementado? ¿Qué cambió sobre la implementación base?
+
+El intérprete está implementado haciendo uso de una práctica polémica de la programación orientada a objetos que es heredar de una clase concreta. Por lo tanto, en particular en esta implementación, el debugger es una especialización del intérprete que agrega las funcionalidades anteriormente mencionadas.
+
+Del mismo modo, la implementación base cambió muy poco: únicamente se agregó el registro del número de línea del cual proviene cada statement, para que el debugger pueda mostrar la línea y también se puedan configurar breakpoints más fácilmente.
