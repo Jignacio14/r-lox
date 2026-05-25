@@ -170,4 +170,54 @@ class DebuggerTest < Minitest::Test
 
     assert_includes tty_out, 'No breakpoint at line 99'
   end
+
+  def test_set_var_changes_variable_value
+    source = "var x = 1;\nprint x;"
+    tty_out, program_out = debug_run(source, 'n', 'set x = 99', 'n')
+
+    assert_includes tty_out, 'x = 99'
+    assert_includes program_out, '99'
+  end
+
+  def test_set_var_with_var_keyword
+    source = "var x = 1;\nprint x;"
+    tty_out, program_out = debug_run(source, 'n', 'set var x = 42', 'n')
+
+    assert_includes tty_out, 'x = 42'
+    assert_includes program_out, '42'
+  end
+
+  def test_set_var_with_expression
+    source = "var x = 10;\nprint x;"
+    tty_out, program_out = debug_run(source, 'n', 'set x = x + 5', 'n')
+
+    assert_includes tty_out, 'x = 15'
+    assert_includes program_out, '15'
+  end
+
+  def test_set_var_with_string_value
+    source = "var msg = \"hello\";\nprint msg;"
+    tty_out, program_out = debug_run(source, 'n', 'set msg = "world"', 'n')
+
+    assert_includes tty_out, 'msg = world'
+    assert_includes program_out, 'world'
+  end
+
+  def test_set_var_undefined_variable_shows_error
+    tty_out, = debug_run('var x = 1;', 'set z = 5', 'n')
+
+    assert_includes tty_out, "Error: Undefined variable 'z'."
+  end
+
+  def test_set_var_bad_syntax_shows_usage
+    tty_out, = debug_run('var x = 1;', 'set', 'n')
+
+    assert_includes tty_out, 'Usage: set [var] <name> = <expression>'
+  end
+
+  def test_set_var_no_equals_shows_usage
+    tty_out, = debug_run('var x = 1;', 'set x 5', 'n')
+
+    assert_includes tty_out, 'Usage: set [var] <name> = <expression>'
+  end
 end

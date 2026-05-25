@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require_relative 'interpreter'
+require_relative 'scanner'
+require_relative 'parser'
 
 class Debugger < Interpreter
   Frame = Struct.new(:name, :args, :line)
@@ -115,6 +117,7 @@ class Debugger < Interpreter
     when 'il'                       then print_variables
     when 'l', 'list'                then print_source_context(@call_stack.last.line)
     when 'bt', 'backtrace', 'where' then print_backtrace
+    when 'set'                      then assign_variable(args)
     when 'h', 'help'                then print_help
     else @tty.puts "Unknown command '#{cmd}'. Type 'h' for help."
     end
@@ -207,6 +210,36 @@ class Debugger < Interpreter
     vars.each { |name, value| @tty.puts "    #{name} = #{debug_value(value)}" }
   end
 
+  def assign_variable(args)
+    words = args.dup
+    words.shift if words.first == 'var'
+
+    joined = words.join(' ')
+    eq_idx = joined.index('=')
+
+    if eq_idx.nil? || eq_idx.zero?
+      @tty.puts '  Usage: set [var] <name> = <expression>'
+      return
+    end
+
+    name     = joined[0...eq_idx].strip
+    expr_str = joined[(eq_idx + 1)..].strip
+
+    unless name.match?(/\A[a-zA-Z_][a-zA-Z0-9_]*\z/) && !expr_str.empty?
+      @tty.puts '  Usage: set [var] <name> = <expression>'
+      return
+    end
+
+    tokens     = Scanner.new("#{expr_str};").scan
+    statements = Parser.new(tokens).parse
+    value      = evaluate(statements.first.expression)
+    @environment.assign(name, value)
+    @tty.puts "  #{name} = #{debug_value(value)}"
+  rescue RuntimeError, SyntaxError => e
+    @tty.puts "  Error: #{e.message}"
+    @tty.puts '  Usage: set [var] <name> = <expression>'
+  end
+
   def print_help
     @tty.puts '  Commands:'
     @tty.puts '    s, step              Step into the next statement (follows calls)'
@@ -216,6 +249,7 @@ class Debugger < Interpreter
     @tty.puts '    d, delete <line>     Remove the breakpoint at <line>'
     @tty.puts '    i b, info breakpoints  List all breakpoints'
     @tty.puts '    il, info locals        List all local variables in the current scope'
+    @tty.puts '    set [var] <n> = <e>  Change the value of a variable'
     @tty.puts '    l, list              Show source code around current line'
     @tty.puts '    bt, backtrace, where Show the call stack'
     @tty.puts '    q, quit              Exit the debugger'
