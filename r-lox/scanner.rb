@@ -169,7 +169,7 @@ class Scanner
   end
 
   def alpha?(char)
-    char.match?(/[a-zA-Z_]/)
+    char.match?(/[a-zA-Z0-9_]/)
   end
 
   def advance

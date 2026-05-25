@@ -11,7 +11,7 @@ echo "Building gem..."
 gem build "$ROOT/r-lox.gemspec" --output "$ROOT/r-lox.gem" --quiet
 
 echo "Installing r-lox..."
-gem install "$ROOT/r-lox.gem" --local --no-document --ignore-dependencies
+gem install "$ROOT/r-lox.gem" --local --no-document --ignore-dependencies --user-install
 
 rm "$ROOT/r-lox.gem"
 
