@@ -1,16 +1,24 @@
 require_relative 'token_type'
 require_relative 'environment'
 require_relative 'function'
+require_relative 'resolver'
 
 class Interpreter
   def initialize
-    @environment = Environment.new
+    @globals = Environment.new
+    @environment = @globals
+    @locals = {}.compare_by_identity
   end
 
   def interpret(statements)
+    Resolver.new(self).resolve(statements)
     last_value = nil
     statements.each { |statement| last_value = execute(statement) }
     last_value
+  end
+
+  def resolve(expression, depth)
+    @locals[expression] = depth
   end
 
   def execute(statement)
@@ -87,7 +95,7 @@ class Interpreter
     in BinaryExpression           then evaluate_binary(expression)
     in LogicalExpression          then evaluate_logical(expression)
     in TernaryExpression          then evaluate_ternary(expression)
-    in VariableExpression         then @environment.get(expression.name.lexeme)
+    in VariableExpression         then lookup_variable(expression.name.lexeme, expression)
     in AssignmentExpression       then evaluate_assignment(expression)
     in CallExpression             then evaluate_call(expression)
     else
@@ -183,7 +191,12 @@ class Interpreter
 
   def evaluate_assignment(expression)
     value = evaluate(expression.value)
-    @environment.assign(expression.name.lexeme, value)
+    distance = @locals[expression]
+    if distance
+      @environment.assign_at(distance, expression.name.lexeme, value)
+    else
+      @globals.assign(expression.name.lexeme, value)
+    end
     value
   end
 
@@ -200,6 +213,11 @@ class Interpreter
   end
 
   private
+
+  def lookup_variable(name, expression)
+    distance = @locals[expression]
+    distance ? @environment.get_at(distance, name) : @globals.get(name)
+  end
 
   def invoke_function(callee, arguments)
     callee.call(self, arguments)

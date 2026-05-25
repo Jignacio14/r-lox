@@ -28,4 +28,16 @@ class Environment
       raise "Undefined variable '#{name}'."
     end
   end
+
+  def get_at(distance, name)
+    env = self
+    distance.times { env = env.instance_variable_get(:@enclosing) }
+    env.instance_variable_get(:@values)[name]
+  end
+
+  def assign_at(distance, name, value)
+    env = self
+    distance.times { env = env.instance_variable_get(:@enclosing) }
+    env.instance_variable_get(:@values)[name] = value
+  end
 end

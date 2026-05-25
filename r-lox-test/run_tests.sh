@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-INTERPRETER="$SCRIPT_DIR/../main.rb"
+INTERPRETER="r-lox"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -15,7 +15,7 @@ failed_files=()
 for file in "$SCRIPT_DIR"/*.lox; do
   name=$(basename "$file")
 
-  output=$(ruby "$INTERPRETER" "$file" 2>&1)
+  output=$("$INTERPRETER" "$file" 2>&1)
   exit_code=$?
 
   if [ $exit_code -ne 0 ] || echo "$output" | grep -q "^ERROR$"; then
