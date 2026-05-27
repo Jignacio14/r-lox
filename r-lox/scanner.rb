@@ -3,6 +3,7 @@
 require_relative 'token'
 require_relative 'token_type'
 require_relative 'characters'
+require_relative 'errors'
 
 # Lexical scanner for the Lox language. Converts source text into a flat list of tokens.
 class Scanner
@@ -32,8 +33,8 @@ class Scanner
       advance
     end
 
-    raise "Invalid number at line #{@line}" if scanned_dots > 1
-    raise "Number terminated with dot at line #{@line}" if @source[@current - 1] == '.'
+    raise LoxLexicalError.new('Invalid number.', line: @line) if scanned_dots > 1
+    raise LoxLexicalError.new('Number terminated with dot.', line: @line) if @source[@current - 1] == '.'
 
     value = @source[@start...@current].to_f
 
@@ -91,7 +92,7 @@ class Scanner
     when /[a-zA-Z_]/
       handle_identifier
     else
-      raise "Unexpected character: #{char} at line #{@line}"
+      raise LoxLexicalError.new("Unexpected character: #{char}", line: @line)
     end
   end
 
@@ -119,7 +120,7 @@ class Scanner
         end
         advance
       end
-      raise "Unterminated block comment at line #{@line}" if level.positive?
+      raise LoxLexicalError.new('Unterminated block comment.', line: @line) if level.positive?
 
       nil
     else
@@ -146,7 +147,7 @@ class Scanner
   def handle_string(character)
     advance while peek != character && !at_end? && peek != Characters::NEWLINE
 
-    raise "Unterminated string at line #{@line}" if at_end? || peek == Characters::NEWLINE
+    raise LoxLexicalError.new('Unterminated string.', line: @line) if at_end? || peek == Characters::NEWLINE
 
     advance
 

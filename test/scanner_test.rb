@@ -123,11 +123,11 @@ class ScannerTest < Minitest::Test
   end
 
   def test_number_trailing_dot_raises
-    assert_raises(RuntimeError) { types('1.') }
+    assert_raises(LoxLexicalError) { types('1.') }
   end
 
   def test_number_multiple_dots_raises
-    assert_raises(RuntimeError) { types('1.2.3') }
+    assert_raises(LoxLexicalError) { types('1.2.3') }
   end
 
   # ── Whitespace & newlines ─────────────────────────────────────────────────
@@ -167,7 +167,7 @@ class ScannerTest < Minitest::Test
   end
 
   def test_unterminated_block_comment_raises
-    assert_raises(RuntimeError) { types('/* never closes') }
+    assert_raises(LoxLexicalError) { types('/* never closes') }
   end
 
   def test_strings
@@ -226,6 +226,6 @@ class ScannerTest < Minitest::Test
   # ── Errors ────────────────────────────────────────────────────────────────
 
   def test_unexpected_character_raises
-    assert_raises(RuntimeError) { types('@') }
+    assert_raises(LoxLexicalError) { types('@') }
   end
 end

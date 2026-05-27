@@ -300,7 +300,7 @@ class ParserTest < Minitest::Test
   end
 
   def test_unclosed_string_raises
-    assert_raises(RuntimeError) { parse_expression('"hello') }
+    assert_raises(LoxLexicalError) { parse_expression('"hello') }
   end
 
   def test_invalid_assignment_raises
