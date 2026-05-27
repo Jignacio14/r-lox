@@ -2,11 +2,16 @@
 
 require_relative 'expression'
 require_relative 'statement'
+require_relative 'errors'
 
 class Resolver
+  FUNCTION_NONE = :none
+  FUNCTION_FUNCTION = :function
+
   def initialize(interpreter)
     @interpreter = interpreter
     @scopes = []
+    @current_function = FUNCTION_NONE
   end
 
   def resolve(statements)
@@ -24,7 +29,7 @@ class Resolver
     in FunctionDeclarationStatement
       declare(statement.name)
       define(statement.name)
-      resolve_function(statement)
+      resolve_function(statement, FUNCTION_FUNCTION)
     in VariableDeclarationStatement
       declare(statement.name)
       resolve_expression(statement.initializer) if statement.initializer
@@ -34,7 +39,12 @@ class Resolver
       resolve_statements(statement.statements)
       end_scope
     in ExpressionStatement | PrintStatement then resolve_expression(statement.expression)
-    in ReturnStatement then resolve_expression(statement.value) if statement.value
+    in ReturnStatement
+      if @current_function == FUNCTION_NONE
+        raise LoxResolveError.new("Can't return from top-level code.", line: statement.line)
+      end
+
+      resolve_expression(statement.value) if statement.value
     in IfStatement
       resolve_expression(statement.condition)
       resolve_statement(statement.then_branch)
@@ -48,6 +58,13 @@ class Resolver
   def resolve_expression(expression)
     case expression
     in VariableExpression
+      if !@scopes.empty? && @scopes.last[expression.name.lexeme] == false
+        raise LoxResolveError.new(
+          "Can't read local variable '#{expression.name.lexeme}' in its own initializer.",
+          line: expression.name.line
+        )
+      end
+
       resolve_local(expression, expression.name.lexeme)
     in AssignmentExpression
       resolve_expression(expression.value)
@@ -77,7 +94,9 @@ class Resolver
     end
   end
 
-  def resolve_function(declaration)
+  def resolve_function(declaration, function_type)
+    enclosing_function = @current_function
+    @current_function = function_type
     begin_scope
     declaration.parameters.each do |p|
       declare(p)
@@ -85,6 +104,7 @@ class Resolver
     end
     resolve_statements(declaration.body)
     end_scope
+    @current_function = enclosing_function
   end
 
   def begin_scope = @scopes.push({})
@@ -93,7 +113,15 @@ class Resolver
   def declare(name_token)
     return if @scopes.empty?
 
-    @scopes.last[name_token.lexeme] = false
+    scope = @scopes.last
+    if scope.key?(name_token.lexeme)
+      raise LoxResolveError.new(
+        "Variable '#{name_token.lexeme}' already declared in this scope.",
+        line: name_token.line
+      )
+    end
+
+    scope[name_token.lexeme] = false
   end
 
   def define(name_token)
