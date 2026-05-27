@@ -1,7 +1,7 @@
 Gem::Specification.new do |spec|
   spec.name     = 'r-lox'
   spec.version  = '0.1.0'
-  spec.summary  = 'A Lox language interpreter written in Ruby including a simple debbuger based on gbd'
+  spec.summary  = 'A Lox language interpreter written in Ruby including a simple debbuger based on gdb'
   spec.authors  = %w[Jignacio14 bcespedes]
   spec.email    = ['j14castro2001@gmail.com', 'bcespedes@fi.uba.ar']
   spec.license  = 'MIT'

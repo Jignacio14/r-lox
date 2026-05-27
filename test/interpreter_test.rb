@@ -222,4 +222,28 @@ class InterpreterTest < Minitest::Test
   def test_undefined_variable
     assert_raises(LoxRuntimeError) { rlox_evaluate('x') }
   end
+
+  def test_return_at_top_level_raises
+    assert_raises(LoxResolveError) { rlox_evaluate('return 5') }
+  end
+
+  def test_redeclare_local_raises
+    assert_raises(LoxResolveError) do
+      rlox_output('{ var a = 1; var a = 2; }')
+    end
+  end
+
+  def test_self_init_raises
+    assert_raises(LoxResolveError) do
+      rlox_output('{ var a = "outer"; { var a = a; } }')
+    end
+  end
+
+  def test_for_without_condition
+    assert_raises(LoxRuntimeError) do
+      rlox_output(
+        'for (var i = 0; ; i = i + 1) { print i; if (i >= 2) { break_via_error(); } }'
+      )
+    end
+  end
 end
