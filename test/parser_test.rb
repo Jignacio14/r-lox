@@ -280,23 +280,23 @@ class ParserTest < Minitest::Test
   # ----- ERRORS  ----------------------------------------------------------------
 
   def test_missing_semicolon_raises
-    assert_raises(SyntaxError) { parse_statement('print 1') }
+    assert_raises(LoxSyntaxError) { parse_statement('print 1') }
   end
 
   def test_missing_closing_brace_raises
-    assert_raises(SyntaxError) { parse_statement('{ print 1; ') }
+    assert_raises(LoxSyntaxError) { parse_statement('{ print 1; ') }
   end
 
   def test_missing_open_parenthesis_raises
-    assert_raises(SyntaxError) { parse_statement('if x > 0) { print x; }') }
+    assert_raises(LoxSyntaxError) { parse_statement('if x > 0) { print x; }') }
   end
 
   def test_missing_colon_ternary_raises
-    assert_raises(SyntaxError) { parse_expression('true ? 1') }
+    assert_raises(LoxSyntaxError) { parse_expression('true ? 1') }
   end
 
   def test_unclosed_parenthesis_raises
-    assert_raises(SyntaxError) { parse_statement('if (x > 0 { print x; }') }
+    assert_raises(LoxSyntaxError) { parse_statement('if (x > 0 { print x; }') }
   end
 
   def test_unclosed_string_raises
@@ -304,6 +304,6 @@ class ParserTest < Minitest::Test
   end
 
   def test_invalid_assignment_raises
-    assert_raises(SyntaxError) { parse_statement('1 = 2;') }
+    assert_raises(LoxSyntaxError) { parse_statement('1 = 2;') }
   end
 end

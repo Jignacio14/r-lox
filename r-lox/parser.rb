@@ -1,6 +1,7 @@
 require_relative 'token_type'
 require_relative 'expression'
 require_relative 'statement'
+require_relative 'errors'
 
 class Parser
   def initialize(tokens)
@@ -131,7 +132,12 @@ class Parser
 
     if match?([TokenType::EQUAL])
 
-      raise SyntaxError, 'Invalid assignment target.' unless expression.is_a?(VariableExpression)
+      unless expression.is_a?(VariableExpression)
+        raise LoxSyntaxError.new(
+          'Invalid assignment target.',
+          line: peek.line
+        )
+      end
 
       return AssignmentExpression.new(expression.name, assignment)
     end
@@ -268,7 +274,7 @@ class Parser
       return GroupingExpression.new(expression)
     end
 
-    raise SyntaxError, 'Expected expression.'
+    raise LoxSyntaxError.new('Expected expression.', line: peek.line)
   end
 
   def at_end?
@@ -298,6 +304,6 @@ class Parser
   def consume(token_type, message)
     return advance if peek.type == token_type
 
-    raise SyntaxError, "#{message} Got '#{peek}' instead."
+    raise LoxSyntaxError.new("#{message} Got '#{peek}' instead.", line: peek.line)
   end
 end
