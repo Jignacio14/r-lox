@@ -116,7 +116,7 @@ class Parser
 
     body = statement
     body = BlockStatement.new([body, ExpressionStatement.new(increment, line)], line) if increment
-    condition ||= LiteralExpr.new(true)
+    condition ||= LiteralExpression.new(true)
     body = WhileStatement.new(condition, body, line)
     body = BlockStatement.new([initializer, body], line) if initializer
     body
