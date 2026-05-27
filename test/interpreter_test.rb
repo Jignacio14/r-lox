@@ -2,6 +2,7 @@ require 'minitest/autorun'
 require_relative '../r-lox/scanner'
 require_relative '../r-lox/parser'
 require_relative '../r-lox/interpreter'
+require_relative '../r-lox/errors'
 
 def rlox_output(source)
   tokens = Scanner.new(source).scan
@@ -146,11 +147,12 @@ class InterpreterTest < Minitest::Test
   end
 
   def test_type_error_subtraction
-    assert_raises(NoMethodError) { rlox_evaluate('"hello" - "1"') }
+    error = assert_raises(LoxRuntimeError) { rlox_evaluate('"hello" - "1"') }
+    assert_match(/Operands must be numbers/, error.message)
   end
 
   def test_error_dividion_by_zero
-    assert_raises(RuntimeError) { rlox_evaluate('10 / 0') }
+    assert_raises(LoxRuntimeError) { rlox_evaluate('10 / 0') }
   end
 
   def test_print_number
@@ -218,6 +220,6 @@ class InterpreterTest < Minitest::Test
   end
 
   def test_undefined_variable
-    assert_raises(RuntimeError) { rlox_evaluate('x') }
+    assert_raises(LoxRuntimeError) { rlox_evaluate('x') }
   end
 end

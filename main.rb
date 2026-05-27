@@ -2,13 +2,14 @@ require_relative 'r-lox/scanner'
 require_relative 'r-lox/parser'
 require_relative 'r-lox/interpreter'
 require_relative 'r-lox/debugger'
+require_relative 'r-lox/errors'
 
 def run(source, debug: false)
   tokens = Scanner.new(source).scan
   statements = Parser.new(tokens).parse
   interpreter = debug ? Debugger.new(source) : Interpreter.new
   interpreter.interpret(statements)
-rescue SyntaxError, RuntimeError => e
+rescue LoxError => e
   warn "[error] #{e.message}"
   exit(1)
 end

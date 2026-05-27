@@ -2,6 +2,7 @@ require 'minitest/autorun'
 require_relative '../r-lox/scanner'
 require_relative '../r-lox/parser'
 require_relative '../r-lox/interpreter'
+require_relative '../r-lox/errors'
 
 def rlox_output(source)
   tokens = Scanner.new(source).scan
@@ -41,11 +42,11 @@ class FunctionTest < Minitest::Test
   end
 
   def test_arity_mismatch_raises
-    assert_raises(RuntimeError) { rlox_output('fun f(a, b) { return a + b; } f(1);') }
+    assert_raises(LoxRuntimeError) { rlox_output('fun f(a, b) { return a + b; } f(1);') }
   end
 
   def test_call_non_function_raises
-    assert_raises(RuntimeError) { rlox_output('var x = 42; x();') }
+    assert_raises(LoxRuntimeError) { rlox_output('var x = 42; x();') }
   end
 
   def test_function_recursion

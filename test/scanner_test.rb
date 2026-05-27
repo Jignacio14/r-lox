@@ -2,6 +2,7 @@
 
 require 'minitest/autorun'
 require_relative '../r-lox/scanner'
+require_relative '../r-lox/errors'
 
 class ScannerTest < Minitest::Test
   def types(source)

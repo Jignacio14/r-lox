@@ -3,6 +3,7 @@
 require_relative 'interpreter'
 require_relative 'scanner'
 require_relative 'parser'
+require_relative 'errors'
 
 class Debugger < Interpreter
   Frame = Struct.new(:name, :args, :line)
@@ -235,7 +236,7 @@ class Debugger < Interpreter
     value      = evaluate(statements.first.expression)
     @environment.assign(name, value)
     @tty.puts "  #{name} = #{debug_value(value)}"
-  rescue RuntimeError, SyntaxError => e
+  rescue LoxError => e
     @tty.puts "  Error: #{e.message}"
     @tty.puts '  Usage: set [var] <name> = <expression>'
   end

@@ -2,6 +2,7 @@ require_relative 'token_type'
 require_relative 'environment'
 require_relative 'function'
 require_relative 'resolver'
+require_relative 'errors'
 
 class Interpreter
   def initialize
@@ -111,52 +112,64 @@ class Interpreter
     right = evaluate(expression.right)
     case expression.operator.type
     when TokenType::MINUS
+      raise LoxRuntimeError.new(expression.operator, 'Operand must be a number.') unless right.is_a?(Float)
+
       -right
     when TokenType::BANG
       !truthy?(right)
     else
-      raise "Unknown unary operator: #{expression.operator.lexeme}"
+
+      raise LoxRuntimeError.new("Unknown unary operator: #{expression.operator.lexeme}", line: expression.operator.line)
     end
   end
 
   def evaluate_binary(expression)
     left = evaluate(expression.left)
     right = evaluate(expression.right)
+    op = expression.operator
 
-    case expression.operator.type
+    case op.type
     when TokenType::PLUS
       unless (left.is_a?(Float) && right.is_a?(Float)) ||
              (left.is_a?(String) && right.is_a?(String))
-        raise 'Operands must be two numbers or two strings.'
+        raise LoxRuntimeError.new('Operands must be two numbers or two strings.', line: op.line)
       end
 
       left + right
     when TokenType::MINUS
+      check_number_operands!(op, left, right)
       left - right
 
     when TokenType::STAR
+      check_number_operands!(op, left, right)
       left * right
 
     when TokenType::SLASH
-      raise 'Division by zero.' if right.zero?
+      check_number_operands!(op, left, right)
+      raise LoxRuntimeError.new('Division by zero.', line: op.line) if right.zero?
 
       left / right
 
     when TokenType::PERCENT
-      raise 'Division by zero.' if right.zero?
+      check_number_operands!(op, left, right)
+      raise LoxRuntimeError.new('Division by zero.', line: op.line) if right.zero?
 
       left % right
 
     when TokenType::GREATER
+      check_number_operands!(op, left, right)
       left > right
 
     when TokenType::GREATER_EQUAL
+      check_number_operands!(op, left, right)
       left >= right
 
     when TokenType::LESS
+      check_number_operands!(op, left, right)
       left < right
 
     when TokenType::LESS_EQUAL
+      check_number_operands!(op, left, right)
       left <= right
 
     when TokenType::EQUAL_EQUAL
@@ -166,8 +179,14 @@ class Interpreter
       left != right
 
     else
-      raise "Unknown binary operator: #{expression.operator.lexeme}"
+      raise LoxRuntimeError.new("Unknown binary operator: #{op.lexeme}", line: op.line)
     end
+  end
+
+  def check_number_operands!(operator, left, right)
+    return if left.is_a?(Float) && right.is_a?(Float)
+
+    raise LoxRuntimeError.new('Operands must be numbers.', line: operator.line)
   end
 
   def evaluate_logical(expression)
@@ -203,11 +222,13 @@ class Interpreter
   def evaluate_call(expression)
     callee = evaluate(expression.callee)
 
-    raise 'Can only call functions.' unless callee.respond_to?(:call) && callee.respond_to?(:arity)
+    raise LoxRuntimeError, 'Can only call functions.' unless callee.respond_to?(:call) && callee.respond_to?(:arity)
 
     arguments = expression.arguments.map { |arg| evaluate(arg) }
 
-    raise "Expected #{callee.arity} arguments but got #{arguments.length}." unless arguments.length == callee.arity
+    unless arguments.length == callee.arity
+      raise LoxRuntimeError, "Expected #{callee.arity} arguments but got #{arguments.length}."
+    end
 
     invoke_function(callee, arguments)
   end

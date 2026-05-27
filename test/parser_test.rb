@@ -1,6 +1,7 @@
 require 'minitest/autorun'
 require_relative '../r-lox/parser'
 require_relative '../r-lox/scanner'
+require_relative '../r-lox/errors'
 
 class ParserTest < Minitest::Test
   def parse_expression(source)

@@ -1,3 +1,5 @@
+require_relative 'errors'
+
 class Environment
   def initialize(enclosing: nil)
     @values = {}
@@ -12,7 +14,7 @@ class Environment
     return @values[name] if @values.key?(name)
     return @enclosing.get(name) if @enclosing
 
-    raise "Undefined variable '#{name}'."
+    raise LoxRuntimeError, "Undefined variable '#{name}'."
   end
 
   def locals
@@ -25,7 +27,7 @@ class Environment
     elsif @enclosing
       @enclosing.assign(name, value)
     else
-      raise "Undefined variable '#{name}'."
+      raise LoxRuntimeError, "Undefined variable '#{name}'."
     end
   end
 

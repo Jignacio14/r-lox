@@ -1,5 +1,6 @@
 require 'minitest/autorun'
 require_relative '../r-lox/environment'
+require_relative '../r-lox/errors'
 
 class EnvironmentTest < Minitest::Test
   def test_define_and_get
@@ -38,11 +39,11 @@ class EnvironmentTest < Minitest::Test
 
   def test_undefined_variable_raises
     environment = Environment.new
-    assert_raises(RuntimeError) { environment.get('y') }
+    assert_raises(LoxRuntimeError) { environment.get('y') }
   end
 
   def test_assign_undefined_variable_raises
     environment = Environment.new
-    assert_raises(RuntimeError) { environment.assign('y', 50.0) }
+    assert_raises(LoxRuntimeError) { environment.assign('y', 50.0) }
   end
 end
